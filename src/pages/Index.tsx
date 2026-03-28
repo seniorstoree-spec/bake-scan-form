@@ -1,16 +1,25 @@
-// Update this page (the content is just a fallback if you fail to update the page)
+import { ClipboardList } from "lucide-react";
+import ProductionForm from "@/components/ProductionForm";
 
-// IMPORTANT: Fully REPLACE this with your own code
-const PlaceholderIndex = () => {
-  // PLACEHOLDER: Replace this entire return statement with the user's app.
-  // The inline background color is intentionally not part of the design system.
+const Index = () => {
   return (
-    <div className="flex min-h-screen items-center justify-center" style={{ backgroundColor: '#fcfbf8' }}>
-      <img data-lovable-blank-page-placeholder="REMOVE_THIS" src="/placeholder.svg" alt="Your app will live here!" />
+    <div className="min-h-screen bg-background">
+      {/* Header */}
+      <header className="sticky top-0 z-10 border-b border-border bg-primary px-4 py-3">
+        <div className="mx-auto flex max-w-lg items-center gap-2.5">
+          <ClipboardList className="h-5 w-5 text-accent" />
+          <h1 className="text-base font-bold tracking-tight text-primary-foreground">
+            QC Data Entry
+          </h1>
+        </div>
+      </header>
+
+      {/* Form */}
+      <main className="mx-auto max-w-lg px-4 py-5">
+        <ProductionForm />
+      </main>
     </div>
   );
 };
-
-const Index = PlaceholderIndex;
 
 export default Index;
