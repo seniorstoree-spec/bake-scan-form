@@ -93,7 +93,7 @@ export default function DataEntryForm({
     toast.success("تم تسجيل البيانات!");
   };
 
-  const activeProduct = activeDraft ? getProduct(activeDraft.productId) : undefined;
+  const activeProduct = activeDraft ? products.find((p) => p.id === activeDraft.productId) : undefined;
   const activeRange = activeProduct?.stages[activeDraft?.stage ?? "dough"];
   const activeStats = activeDraft ? getDraftStats(activeDraft) : null;
 
