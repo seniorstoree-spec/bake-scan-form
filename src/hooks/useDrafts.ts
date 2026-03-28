@@ -1,6 +1,5 @@
 import { useState, useCallback, useEffect } from "react";
-import { Draft, StageName, ShiftType, DraftStats } from "@/types";
-import { getProduct } from "@/data/products";
+import { Draft, StageName, ShiftType, DraftStats, Product } from "@/types";
 
 const STORAGE_KEY = "qc_drafts";
 
@@ -79,13 +78,13 @@ export function useDrafts() {
   return { drafts, createDraft, updateReading, updateDraftMeta, deleteDraft, setDrafts };
 }
 
-export function getDraftStats(draft: Draft): DraftStats {
+export function getDraftStats(draft: Draft, products?: Product[]): DraftStats {
   const filled = draft.readings.filter((r): r is number => r !== null);
   if (filled.length === 0) {
     return { average: null, min: null, max: null, outOfRange: 0, filledCount: 0 };
   }
 
-  const product = getProduct(draft.productId);
+  const product = products?.find((p) => p.id === draft.productId);
   const range = product?.stages[draft.stage];
   const outOfRange = range
     ? filled.filter((v) => v < range.min || v > range.max).length

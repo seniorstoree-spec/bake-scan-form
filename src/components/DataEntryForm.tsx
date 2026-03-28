@@ -19,7 +19,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Product, StageName, ShiftType, Draft, STAGE_LABELS } from "@/types";
-import { getProduct, getAvailableStages } from "@/data/products";
+import { getAvailableStages } from "@/data/products";
 import { getDraftStats } from "@/hooks/useDrafts";
 import ReadingsGrid from "./ReadingsGrid";
 import DraftStatsDisplay from "./DraftStats";
@@ -53,7 +53,7 @@ export default function DataEntryForm({
   const [newStage, setNewStage] = useState("");
 
   const activeDraft = drafts.find((d) => d.id === activeDraftId) ?? null;
-  const selectedProduct = newProduct ? getProduct(newProduct) : undefined;
+  const selectedProduct = newProduct ? products.find((p) => p.id === newProduct) : undefined;
   const availableStages = selectedProduct ? getAvailableStages(selectedProduct) : [];
 
   const handleCreate = () => {
@@ -93,7 +93,7 @@ export default function DataEntryForm({
     toast.success("تم تسجيل البيانات!");
   };
 
-  const activeProduct = activeDraft ? getProduct(activeDraft.productId) : undefined;
+  const activeProduct = activeDraft ? products.find((p) => p.id === activeDraft.productId) : undefined;
   const activeRange = activeProduct?.stages[activeDraft?.stage ?? "dough"];
   const activeStats = activeDraft ? getDraftStats(activeDraft) : null;
 
@@ -201,6 +201,7 @@ export default function DataEntryForm({
         </h2>
         <DraftList
           drafts={drafts}
+          products={products}
           activeDraftId={activeDraftId}
           onSelect={setActiveDraftId}
           onDelete={(id) => {

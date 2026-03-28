@@ -1,13 +1,13 @@
-import { QCRecord, STAGE_LABELS } from "@/types";
-import { getProduct } from "@/data/products";
+import { QCRecord, Product, STAGE_LABELS } from "@/types";
 import { AlertTriangle, CheckCircle2, ClipboardList, TrendingUp } from "lucide-react";
 import { isToday, parseISO } from "date-fns";
 
 interface DashboardProps {
   records: QCRecord[];
+  products: Product[];
 }
 
-export default function Dashboard({ records }: DashboardProps) {
+export default function Dashboard({ records, products }: DashboardProps) {
   const todayRecords = records.filter((r) => {
     try {
       return isToday(parseISO(r.submittedAt));
@@ -72,7 +72,7 @@ export default function Dashboard({ records }: DashboardProps) {
             ⚠ تنبيهات الجودة
           </h3>
           {alerts.map((r) => {
-            const product = getProduct(r.productId);
+            const product = products.find((p) => p.id === r.productId);
             return (
               <div
                 key={r.id}
@@ -102,7 +102,7 @@ export default function Dashboard({ records }: DashboardProps) {
         ) : (
           <div className="space-y-2">
             {records.slice(0, 20).map((r) => {
-              const product = getProduct(r.productId);
+              const product = products.find((p) => p.id === r.productId);
               return (
                 <div
                   key={r.id}

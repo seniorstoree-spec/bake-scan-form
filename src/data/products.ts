@@ -1,107 +1,82 @@
-import { Product } from "@/types";
+import { Product, StageName } from "@/types";
+import { supabase } from "@/integrations/supabase/client";
 
-const STORAGE_KEY = "qc_products";
-
-const DEFAULT_PRODUCTS: Product[] = [
-  {
-    id: "croissant",
-    name: "كرواسون",
-    stages: {
-      dough: { min: 68, max: 75 },
-      baking: { min: 55, max: 62 },
-      final: { min: 60, max: 68 },
-    },
-  },
-  {
-    id: "baguette",
-    name: "باجيت",
-    stages: {
-      dough: { min: 350, max: 380 },
-      baking: { min: 310, max: 340 },
-    },
-  },
-  {
-    id: "brioche",
-    name: "بريوش",
-    stages: {
-      dough: { min: 45, max: 52 },
-      baking: { min: 38, max: 44 },
-      final: { min: 42, max: 50 },
-    },
-  },
-  {
-    id: "danish",
-    name: "دانش",
-    stages: {
-      dough: { min: 85, max: 95 },
-      baking: { min: 72, max: 82 },
-      final: { min: 90, max: 105 },
-    },
-  },
-  {
-    id: "sourdough",
-    name: "خبز العجين المخمر",
-    stages: {
-      dough: { min: 800, max: 850 },
-      baking: { min: 720, max: 770 },
-    },
-  },
-  {
-    id: "pita",
-    name: "خبز عربي",
-    stages: {
-      dough: { min: 90, max: 100 },
-      baking: { min: 78, max: 88 },
-    },
-  },
-  {
-    id: "focaccia",
-    name: "فوكاتشا",
-    stages: {
-      dough: { min: 400, max: 440 },
-      baking: { min: 360, max: 400 },
-      final: { min: 370, max: 410 },
-    },
-  },
-];
-
-function loadProducts(): Product[] {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) return JSON.parse(raw);
-  } catch {}
-  return [...DEFAULT_PRODUCTS];
+// Convert DB row to Product
+function rowToProduct(row: any): Product {
+  const stages: Product["stages"] = {};
+  if (row.stage_dough_min != null && row.stage_dough_max != null) {
+    stages.dough = { min: row.stage_dough_min, max: row.stage_dough_max };
+  }
+  if (row.stage_baking_min != null && row.stage_baking_max != null) {
+    stages.baking = { min: row.stage_baking_min, max: row.stage_baking_max };
+  }
+  if (row.stage_final_min != null && row.stage_final_max != null) {
+    stages.final = { min: row.stage_final_min, max: row.stage_final_max };
+  }
+  return { id: row.id, name: row.name, stages };
 }
 
-function saveProducts(products: Product[]) {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(products));
+// Convert Product to DB row format
+function productToRow(product: Product) {
+  return {
+    name: product.name,
+    stage_dough_min: product.stages.dough?.min ?? null,
+    stage_dough_max: product.stages.dough?.max ?? null,
+    stage_baking_min: product.stages.baking?.min ?? null,
+    stage_baking_max: product.stages.baking?.max ?? null,
+    stage_final_min: product.stages.final?.min ?? null,
+    stage_final_max: product.stages.final?.max ?? null,
+  };
 }
 
-let PRODUCTS: Product[] = loadProducts();
-
-export function getProducts(): Product[] {
-  return PRODUCTS;
+export async function fetchProducts(): Promise<Product[]> {
+  const { data, error } = await supabase
+    .from("products")
+    .select("*")
+    .order("created_at", { ascending: true });
+  if (error) throw error;
+  return (data || []).map(rowToProduct);
 }
 
-export function getProduct(id: string): Product | undefined {
-  return PRODUCTS.find((p) => p.id === id);
+export async function fetchProduct(id: string): Promise<Product | undefined> {
+  const { data, error } = await supabase
+    .from("products")
+    .select("*")
+    .eq("id", id)
+    .maybeSingle();
+  if (error) throw error;
+  return data ? rowToProduct(data) : undefined;
 }
 
-export function addProduct(product: Product) {
-  PRODUCTS = [...PRODUCTS, product];
-  saveProducts(PRODUCTS);
+export async function addProduct(product: Product) {
+  const { error } = await supabase
+    .from("products")
+    .insert({ id: product.id, ...productToRow(product) });
+  if (error) throw error;
 }
 
-export function updateProduct(id: string, updated: Product) {
-  PRODUCTS = PRODUCTS.map((p) => (p.id === id ? updated : p));
-  saveProducts(PRODUCTS);
+export async function updateProduct(id: string, product: Product) {
+  const { error } = await supabase
+    .from("products")
+    .update(productToRow(product))
+    .eq("id", id);
+  if (error) throw error;
 }
 
-export function deleteProduct(id: string) {
-  PRODUCTS = PRODUCTS.filter((p) => p.id !== id);
-  saveProducts(PRODUCTS);
+export async function deleteProduct(id: string) {
+  const { error } = await supabase
+    .from("products")
+    .delete()
+    .eq("id", id);
+  if (error) throw error;
 }
 
+// Synchronous lookup from a products array
+export function getProductFrom(products: Product[], id: string): Product | undefined {
+  return products.find((p) => p.id === id);
+}
+
+// Keep synchronous helpers that work on a passed product
 export function getAvailableStages(product: Product): Array<{ value: string; label: string }> {
   const stages: Array<{ value: string; label: string }> = [];
   if (product.stages.dough) stages.push({ value: "dough", label: "عجين" });

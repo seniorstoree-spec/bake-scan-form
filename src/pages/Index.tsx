@@ -70,7 +70,7 @@ const Index = () => {
             onUpdateReading={updateReading}
             onUpdateMeta={updateDraftMeta}
             onDeleteDraft={deleteDraft}
-            onSubmitDraft={submitDraft}
+            onSubmitDraft={(draft) => submitDraft(draft, products)}
           />
         ) : tab === "products" ? (
           <ProductManagement
@@ -80,7 +80,7 @@ const Index = () => {
             onDelete={deleteProduct}
           />
         ) : (
-          <Dashboard records={records} />
+          <Dashboard records={records} products={products} />
         )}
       </main>
     </div>

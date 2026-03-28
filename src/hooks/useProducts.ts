@@ -1,31 +1,61 @@
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect } from "react";
 import { Product } from "@/types";
+import { supabase } from "@/integrations/supabase/client";
 import {
-  getProducts,
+  fetchProducts,
   addProduct as addP,
   updateProduct as updateP,
   deleteProduct as deleteP,
 } from "@/data/products";
+import { toast } from "sonner";
 
 export function useProducts() {
-  const [products, setProducts] = useState<Product[]>(getProducts);
+  const [products, setProducts] = useState<Product[]>([]);
+  const [loading, setLoading] = useState(true);
 
-  const refresh = useCallback(() => setProducts(getProducts()), []);
-
-  const addProduct = useCallback((product: Product) => {
-    addP(product);
-    setProducts(getProducts());
+  const loadProducts = useCallback(async () => {
+    try {
+      const data = await fetchProducts();
+      setProducts(data);
+    } catch (err) {
+      console.error("Failed to load products:", err);
+      toast.error("فشل تحميل الأصناف");
+    } finally {
+      setLoading(false);
+    }
   }, []);
 
-  const updateProduct = useCallback((id: string, product: Product) => {
-    updateP(id, product);
-    setProducts(getProducts());
+  useEffect(() => {
+    loadProducts();
+
+    // Realtime subscription
+    const channel = supabase
+      .channel("products-realtime")
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "products" },
+        () => {
+          loadProducts();
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [loadProducts]);
+
+  const addProduct = useCallback(async (product: Product) => {
+    await addP(product);
   }, []);
 
-  const deleteProduct = useCallback((id: string) => {
-    deleteP(id);
-    setProducts(getProducts());
+  const updateProduct = useCallback(async (id: string, product: Product) => {
+    await updateP(id, product);
   }, []);
 
-  return { products, addProduct, updateProduct, deleteProduct, refresh };
+  const deleteProduct = useCallback(async (id: string) => {
+    await deleteP(id);
+  }, []);
+
+  return { products, loading, addProduct, updateProduct, deleteProduct, refresh: loadProducts };
 }

@@ -1,5 +1,4 @@
-import { Draft, STAGE_LABELS } from "@/types";
-import { getProduct } from "@/data/products";
+import { Draft, Product, STAGE_LABELS } from "@/types";
 import { getDraftStats } from "@/hooks/useDrafts";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -8,12 +7,13 @@ import { cn } from "@/lib/utils";
 
 interface DraftListProps {
   drafts: Draft[];
+  products: Product[];
   activeDraftId: string | null;
   onSelect: (id: string) => void;
   onDelete: (id: string) => void;
 }
 
-export default function DraftList({ drafts, activeDraftId, onSelect, onDelete }: DraftListProps) {
+export default function DraftList({ drafts, products, activeDraftId, onSelect, onDelete }: DraftListProps) {
   if (drafts.length === 0) {
     return (
       <div className="rounded-lg border border-dashed border-border p-6 text-center">
@@ -26,7 +26,7 @@ export default function DraftList({ drafts, activeDraftId, onSelect, onDelete }:
   return (
     <div className="space-y-2">
       {drafts.map((draft) => {
-        const product = getProduct(draft.productId);
+        const product = products.find((p) => p.id === draft.productId);
         const stats = getDraftStats(draft);
         const isActive = draft.id === activeDraftId;
 

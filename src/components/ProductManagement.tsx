@@ -27,9 +27,9 @@ import { toast } from "sonner";
 
 interface ProductManagementProps {
   products: Product[];
-  onAdd: (product: Product) => void;
-  onUpdate: (id: string, product: Product) => void;
-  onDelete: (id: string) => void;
+  onAdd: (product: Product) => Promise<void> | void;
+  onUpdate: (id: string, product: Product) => Promise<void> | void;
+  onDelete: (id: string) => Promise<void> | void;
 }
 
 const STAGES: StageName[] = ["dough", "baking", "final"];
