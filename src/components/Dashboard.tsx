@@ -1,10 +1,10 @@
-import { QCRecord, STAGE_LABELS } from "@/types";
-import { getProduct } from "@/data/products";
+import { QCRecord, Product, STAGE_LABELS } from "@/types";
 import { AlertTriangle, CheckCircle2, ClipboardList, TrendingUp } from "lucide-react";
 import { isToday, parseISO } from "date-fns";
 
 interface DashboardProps {
   records: QCRecord[];
+  products: Product[];
 }
 
 export default function Dashboard({ records }: DashboardProps) {
