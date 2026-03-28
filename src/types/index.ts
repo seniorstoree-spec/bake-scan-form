@@ -1,0 +1,60 @@
+export interface StageRange {
+  min: number;
+  max: number;
+}
+
+export interface Product {
+  id: string;
+  name: string;
+  stages: {
+    dough?: StageRange;
+    baking?: StageRange;
+    final?: StageRange;
+  };
+}
+
+export type StageName = "dough" | "baking" | "final";
+
+export const STAGE_LABELS: Record<StageName, string> = {
+  dough: "Dough",
+  baking: "After Baking",
+  final: "After Filling",
+};
+
+export type ShiftType = "Morning" | "Evening";
+
+export interface Draft {
+  id: string;
+  productId: string;
+  stage: StageName;
+  date: string; // ISO string
+  shift: ShiftType;
+  engineer: string;
+  readings: (number | null)[];
+  status: "in_progress" | "completed";
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface Record {
+  id: string;
+  productId: string;
+  stage: StageName;
+  date: string;
+  shift: ShiftType;
+  engineer: string;
+  readings: number[];
+  average: number;
+  min: number;
+  max: number;
+  outOfRange: number;
+  submittedAt: string;
+}
+
+export interface DraftStats {
+  average: number | null;
+  min: number | null;
+  max: number | null;
+  outOfRange: number;
+  filledCount: number;
+}
