@@ -13,7 +13,7 @@ interface DraftListProps {
   onDelete: (id: string) => void;
 }
 
-export default function DraftList({ drafts, activeDraftId, onSelect, onDelete }: DraftListProps) {
+export default function DraftList({ drafts, products, activeDraftId, onSelect, onDelete }: DraftListProps) {
   if (drafts.length === 0) {
     return (
       <div className="rounded-lg border border-dashed border-border p-6 text-center">
