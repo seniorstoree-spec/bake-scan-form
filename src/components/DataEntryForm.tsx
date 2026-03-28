@@ -19,7 +19,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Product, StageName, ShiftType, Draft, STAGE_LABELS } from "@/types";
-import { getProduct, getAvailableStages } from "@/data/products";
+import { getAvailableStages } from "@/data/products";
 import { getDraftStats } from "@/hooks/useDrafts";
 import ReadingsGrid from "./ReadingsGrid";
 import DraftStatsDisplay from "./DraftStats";
