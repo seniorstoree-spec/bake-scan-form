@@ -1,6 +1,5 @@
 import { useState, useCallback, useEffect } from "react";
-import { Draft, StageName, ShiftType, DraftStats } from "@/types";
-import { getProduct } from "@/data/products";
+import { Draft, StageName, ShiftType, DraftStats, Product } from "@/types";
 
 const STORAGE_KEY = "qc_drafts";
 
