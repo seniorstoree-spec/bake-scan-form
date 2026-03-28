@@ -14,7 +14,45 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      products: {
+        Row: {
+          created_at: string
+          id: string
+          name: string
+          stage_baking_max: number | null
+          stage_baking_min: number | null
+          stage_dough_max: number | null
+          stage_dough_min: number | null
+          stage_final_max: number | null
+          stage_final_min: number | null
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          name: string
+          stage_baking_max?: number | null
+          stage_baking_min?: number | null
+          stage_dough_max?: number | null
+          stage_dough_min?: number | null
+          stage_final_max?: number | null
+          stage_final_min?: number | null
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name?: string
+          stage_baking_max?: number | null
+          stage_baking_min?: number | null
+          stage_dough_max?: number | null
+          stage_dough_min?: number | null
+          stage_final_max?: number | null
+          stage_final_min?: number | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
