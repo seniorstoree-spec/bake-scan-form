@@ -1,6 +1,5 @@
 import { useState, useCallback, useEffect } from "react";
-import { QCRecord, Draft } from "@/types";
-import { getProduct } from "@/data/products";
+import { QCRecord, Draft, Product } from "@/types";
 
 const STORAGE_KEY = "qc_records";
 
