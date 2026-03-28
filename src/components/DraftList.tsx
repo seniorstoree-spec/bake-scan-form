@@ -1,5 +1,4 @@
-import { Draft, STAGE_LABELS } from "@/types";
-import { getProduct } from "@/data/products";
+import { Draft, Product, STAGE_LABELS } from "@/types";
 import { getDraftStats } from "@/hooks/useDrafts";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -8,6 +7,7 @@ import { cn } from "@/lib/utils";
 
 interface DraftListProps {
   drafts: Draft[];
+  products: Product[];
   activeDraftId: string | null;
   onSelect: (id: string) => void;
   onDelete: (id: string) => void;
