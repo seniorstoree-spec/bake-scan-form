@@ -26,7 +26,7 @@ export default function DraftList({ drafts, products, activeDraftId, onSelect, o
   return (
     <div className="space-y-2">
       {drafts.map((draft) => {
-        const product = getProduct(draft.productId);
+        const product = products.find((p) => p.id === draft.productId);
         const stats = getDraftStats(draft);
         const isActive = draft.id === activeDraftId;
 

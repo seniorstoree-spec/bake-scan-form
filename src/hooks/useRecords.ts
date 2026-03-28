@@ -23,11 +23,11 @@ export function useRecords() {
     saveRecords(records);
   }, [records]);
 
-  const submitDraft = useCallback((draft: Draft): QCRecord | null => {
+  const submitDraft = useCallback((draft: Draft, products?: Product[]): QCRecord | null => {
     const filled = draft.readings.filter((r): r is number => r !== null);
     if (filled.length !== 12) return null;
 
-    const product = getProduct(draft.productId);
+    const product = products?.find((p) => p.id === draft.productId);
     const range = product?.stages[draft.stage];
     const outOfRange = range
       ? filled.filter((v) => v < range.min || v > range.max).length

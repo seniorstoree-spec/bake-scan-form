@@ -102,7 +102,7 @@ export default function Dashboard({ records, products }: DashboardProps) {
         ) : (
           <div className="space-y-2">
             {records.slice(0, 20).map((r) => {
-              const product = getProduct(r.productId);
+              const product = products.find((p) => p.id === r.productId);
               return (
                 <div
                   key={r.id}
