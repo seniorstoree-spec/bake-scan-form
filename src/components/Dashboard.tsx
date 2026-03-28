@@ -7,7 +7,7 @@ interface DashboardProps {
   products: Product[];
 }
 
-export default function Dashboard({ records }: DashboardProps) {
+export default function Dashboard({ records, products }: DashboardProps) {
   const todayRecords = records.filter((r) => {
     try {
       return isToday(parseISO(r.submittedAt));
