@@ -1,9 +1,11 @@
 import { Product } from "@/types";
 
-export const PRODUCTS: Product[] = [
+const STORAGE_KEY = "qc_products";
+
+const DEFAULT_PRODUCTS: Product[] = [
   {
     id: "croissant",
-    name: "Croissant",
+    name: "كرواسون",
     stages: {
       dough: { min: 68, max: 75 },
       baking: { min: 55, max: 62 },
@@ -12,7 +14,7 @@ export const PRODUCTS: Product[] = [
   },
   {
     id: "baguette",
-    name: "Baguette",
+    name: "باجيت",
     stages: {
       dough: { min: 350, max: 380 },
       baking: { min: 310, max: 340 },
@@ -20,7 +22,7 @@ export const PRODUCTS: Product[] = [
   },
   {
     id: "brioche",
-    name: "Brioche",
+    name: "بريوش",
     stages: {
       dough: { min: 45, max: 52 },
       baking: { min: 38, max: 44 },
@@ -29,7 +31,7 @@ export const PRODUCTS: Product[] = [
   },
   {
     id: "danish",
-    name: "Danish Pastry",
+    name: "دانش",
     stages: {
       dough: { min: 85, max: 95 },
       baking: { min: 72, max: 82 },
@@ -38,23 +40,15 @@ export const PRODUCTS: Product[] = [
   },
   {
     id: "sourdough",
-    name: "Sourdough Loaf",
+    name: "خبز العجين المخمر",
     stages: {
       dough: { min: 800, max: 850 },
       baking: { min: 720, max: 770 },
     },
   },
   {
-    id: "ciabatta",
-    name: "Ciabatta",
-    stages: {
-      dough: { min: 280, max: 310 },
-      baking: { min: 240, max: 270 },
-    },
-  },
-  {
     id: "pita",
-    name: "Pita Bread",
+    name: "خبز عربي",
     stages: {
       dough: { min: 90, max: 100 },
       baking: { min: 78, max: 88 },
@@ -62,7 +56,7 @@ export const PRODUCTS: Product[] = [
   },
   {
     id: "focaccia",
-    name: "Focaccia",
+    name: "فوكاتشا",
     stages: {
       dough: { min: 400, max: 440 },
       baking: { min: 360, max: 400 },
@@ -71,14 +65,47 @@ export const PRODUCTS: Product[] = [
   },
 ];
 
+function loadProducts(): Product[] {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch {}
+  return [...DEFAULT_PRODUCTS];
+}
+
+function saveProducts(products: Product[]) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(products));
+}
+
+let PRODUCTS: Product[] = loadProducts();
+
+export function getProducts(): Product[] {
+  return PRODUCTS;
+}
+
 export function getProduct(id: string): Product | undefined {
   return PRODUCTS.find((p) => p.id === id);
 }
 
+export function addProduct(product: Product) {
+  PRODUCTS = [...PRODUCTS, product];
+  saveProducts(PRODUCTS);
+}
+
+export function updateProduct(id: string, updated: Product) {
+  PRODUCTS = PRODUCTS.map((p) => (p.id === id ? updated : p));
+  saveProducts(PRODUCTS);
+}
+
+export function deleteProduct(id: string) {
+  PRODUCTS = PRODUCTS.filter((p) => p.id !== id);
+  saveProducts(PRODUCTS);
+}
+
 export function getAvailableStages(product: Product): Array<{ value: string; label: string }> {
   const stages: Array<{ value: string; label: string }> = [];
-  if (product.stages.dough) stages.push({ value: "dough", label: "Dough" });
-  if (product.stages.baking) stages.push({ value: "baking", label: "After Baking" });
-  if (product.stages.final) stages.push({ value: "final", label: "After Filling" });
+  if (product.stages.dough) stages.push({ value: "dough", label: "عجين" });
+  if (product.stages.baking) stages.push({ value: "baking", label: "تسوية" });
+  if (product.stages.final) stages.push({ value: "final", label: "فينش" });
   return stages;
 }

@@ -16,18 +16,18 @@ export interface Product {
 export type StageName = "dough" | "baking" | "final";
 
 export const STAGE_LABELS: { [key in StageName]: string } = {
-  dough: "Dough",
-  baking: "After Baking",
-  final: "After Filling",
+  dough: "عجين",
+  baking: "تسوية",
+  final: "فينش",
 };
 
-export type ShiftType = "Morning" | "Evening";
+export type ShiftType = "صباحي" | "مسائي";
 
 export interface Draft {
   id: string;
   productId: string;
   stage: StageName;
-  date: string; // ISO string
+  date: string;
   shift: ShiftType;
   engineer: string;
   readings: (number | null)[];

@@ -34,8 +34,8 @@ export default function Dashboard({ records }: DashboardProps) {
         <div className="rounded-lg border border-border bg-card p-4 text-center">
           <ClipboardList className="mx-auto h-6 w-6 text-accent" />
           <p className="mt-2 text-2xl font-bold text-foreground">{totalToday}</p>
-          <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-            Records Today
+          <p className="text-[10px] font-semibold tracking-wider text-muted-foreground">
+            عمليات اليوم
           </p>
         </div>
         <div className="rounded-lg border border-border bg-card p-4 text-center">
@@ -43,15 +43,15 @@ export default function Dashboard({ records }: DashboardProps) {
           <p className={`mt-2 text-2xl font-bold ${outOfRangeToday > 0 ? "text-destructive" : "text-foreground"}`}>
             {outOfRangeToday}
           </p>
-          <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-            Out of Range
+          <p className="text-[10px] font-semibold tracking-wider text-muted-foreground">
+            خارج الرنج
           </p>
         </div>
         <div className="rounded-lg border border-border bg-card p-4 text-center">
           <TrendingUp className="mx-auto h-6 w-6 text-accent" />
           <p className="mt-2 text-2xl font-bold text-foreground">{avgWeight || "–"}</p>
-          <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-            Avg Weight (g)
+          <p className="text-[10px] font-semibold tracking-wider text-muted-foreground">
+            متوسط الوزن (جم)
           </p>
         </div>
         <div className="rounded-lg border border-border bg-card p-4 text-center">
@@ -59,8 +59,8 @@ export default function Dashboard({ records }: DashboardProps) {
           <p className="mt-2 text-2xl font-bold text-foreground">
             {totalToday - outOfRangeToday}
           </p>
-          <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-            All in Range
+          <p className="text-[10px] font-semibold tracking-wider text-muted-foreground">
+            ضمن الرنج
           </p>
         </div>
       </div>
@@ -68,8 +68,8 @@ export default function Dashboard({ records }: DashboardProps) {
       {/* Alerts */}
       {alerts.length > 0 && (
         <div className="space-y-2">
-          <h3 className="text-sm font-bold uppercase tracking-wider text-destructive">
-            ⚠ Batch Alerts
+          <h3 className="text-sm font-bold tracking-wider text-destructive">
+            ⚠ تنبيهات الجودة
           </h3>
           {alerts.map((r) => {
             const product = getProduct(r.productId);
@@ -82,7 +82,7 @@ export default function Dashboard({ records }: DashboardProps) {
                   {product?.name} – {STAGE_LABELS[r.stage]}
                 </p>
                 <p className="text-xs text-muted-foreground">
-                  {r.outOfRange} out of range · Avg: {r.average}g · {r.engineer}
+                  {r.outOfRange} خارج الرنج · المتوسط: {r.average}جم · {r.engineer}
                 </p>
               </div>
             );
@@ -92,12 +92,12 @@ export default function Dashboard({ records }: DashboardProps) {
 
       {/* Recent Records */}
       <div className="space-y-2">
-        <h3 className="text-sm font-bold uppercase tracking-wider text-muted-foreground">
-          Recent Records
+        <h3 className="text-sm font-bold tracking-wider text-muted-foreground">
+          آخر العمليات
         </h3>
         {records.length === 0 ? (
           <p className="text-sm text-muted-foreground text-center py-8">
-            No records yet. Submit a draft to see data here.
+            لا توجد عمليات بعد. سجّل مسودة لتظهر البيانات هنا.
           </p>
         ) : (
           <div className="space-y-2">
@@ -116,10 +116,10 @@ export default function Dashboard({ records }: DashboardProps) {
                       {STAGE_LABELS[r.stage]} · {r.shift} · {r.engineer}
                     </p>
                   </div>
-                  <div className="text-right">
-                    <p className="text-sm font-bold text-foreground">{r.average}g</p>
+                  <div className="text-left">
+                    <p className="text-sm font-bold text-foreground">{r.average}جم</p>
                     <p className={`text-[10px] font-semibold ${r.outOfRange > 0 ? "text-destructive" : "text-success"}`}>
-                      {r.outOfRange > 0 ? `${r.outOfRange} out` : "All OK"}
+                      {r.outOfRange > 0 ? `${r.outOfRange} خارج` : "مطابق"}
                     </p>
                   </div>
                 </div>

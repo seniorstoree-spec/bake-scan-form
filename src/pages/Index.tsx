@@ -1,17 +1,26 @@
 import { useState } from "react";
-import { ClipboardList, BarChart3, PenLine } from "lucide-react";
+import { ClipboardList, BarChart3, PenLine, Package } from "lucide-react";
 import { useDrafts } from "@/hooks/useDrafts";
 import { useRecords } from "@/hooks/useRecords";
+import { useProducts } from "@/hooks/useProducts";
 import DataEntryForm from "@/components/DataEntryForm";
 import Dashboard from "@/components/Dashboard";
+import ProductManagement from "@/components/ProductManagement";
 import { cn } from "@/lib/utils";
 
-type Tab = "entry" | "dashboard";
+type Tab = "entry" | "products" | "dashboard";
 
 const Index = () => {
   const [tab, setTab] = useState<Tab>("entry");
   const { drafts, createDraft, updateReading, updateDraftMeta, deleteDraft } = useDrafts();
   const { records, submitDraft } = useRecords();
+  const { products, addProduct, updateProduct, deleteProduct } = useProducts();
+
+  const tabs: { key: Tab; label: string; icon: React.ReactNode }[] = [
+    { key: "entry", label: "إدخال", icon: <PenLine className="h-4 w-4" /> },
+    { key: "products", label: "الأصناف", icon: <Package className="h-4 w-4" /> },
+    { key: "dashboard", label: "لوحة التحكم", icon: <BarChart3 className="h-4 w-4" /> },
+  ];
 
   return (
     <div className="min-h-screen bg-background">
@@ -20,11 +29,11 @@ const Index = () => {
         <div className="mx-auto flex max-w-lg items-center gap-2.5">
           <ClipboardList className="h-5 w-5 text-accent" />
           <h1 className="text-base font-bold tracking-tight text-primary-foreground">
-            QC Data Entry
+            نظام جودة الإنتاج
           </h1>
           {drafts.length > 0 && (
-            <span className="ml-auto rounded-full bg-accent px-2 py-0.5 text-[10px] font-bold text-accent-foreground">
-              {drafts.length} draft{drafts.length !== 1 ? "s" : ""}
+            <span className="mr-auto rounded-full bg-accent px-2 py-0.5 text-[10px] font-bold text-accent-foreground">
+              {drafts.length} مسودة
             </span>
           )}
         </div>
@@ -33,30 +42,21 @@ const Index = () => {
       {/* Tab Bar */}
       <div className="sticky top-[53px] z-10 border-b border-border bg-card">
         <div className="mx-auto flex max-w-lg">
-          <button
-            onClick={() => setTab("entry")}
-            className={cn(
-              "flex flex-1 items-center justify-center gap-2 py-3 text-sm font-semibold transition-colors",
-              tab === "entry"
-                ? "border-b-2 border-accent text-accent"
-                : "text-muted-foreground hover:text-foreground"
-            )}
-          >
-            <PenLine className="h-4 w-4" />
-            Data Entry
-          </button>
-          <button
-            onClick={() => setTab("dashboard")}
-            className={cn(
-              "flex flex-1 items-center justify-center gap-2 py-3 text-sm font-semibold transition-colors",
-              tab === "dashboard"
-                ? "border-b-2 border-accent text-accent"
-                : "text-muted-foreground hover:text-foreground"
-            )}
-          >
-            <BarChart3 className="h-4 w-4" />
-            Dashboard
-          </button>
+          {tabs.map((t) => (
+            <button
+              key={t.key}
+              onClick={() => setTab(t.key)}
+              className={cn(
+                "flex flex-1 items-center justify-center gap-2 py-3 text-sm font-semibold transition-colors",
+                tab === t.key
+                  ? "border-b-2 border-accent text-accent"
+                  : "text-muted-foreground hover:text-foreground"
+              )}
+            >
+              {t.icon}
+              {t.label}
+            </button>
+          ))}
         </div>
       </div>
 
@@ -64,12 +64,20 @@ const Index = () => {
       <main className="mx-auto max-w-lg px-4 py-5">
         {tab === "entry" ? (
           <DataEntryForm
+            products={products}
             drafts={drafts}
             onCreateDraft={createDraft}
             onUpdateReading={updateReading}
             onUpdateMeta={updateDraftMeta}
             onDeleteDraft={deleteDraft}
             onSubmitDraft={submitDraft}
+          />
+        ) : tab === "products" ? (
+          <ProductManagement
+            products={products}
+            onAdd={addProduct}
+            onUpdate={updateProduct}
+            onDelete={deleteProduct}
           />
         ) : (
           <Dashboard records={records} />
