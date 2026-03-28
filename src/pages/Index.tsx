@@ -70,7 +70,7 @@ const Index = () => {
             onUpdateReading={updateReading}
             onUpdateMeta={updateDraftMeta}
             onDeleteDraft={deleteDraft}
-            onSubmitDraft={submitDraft}
+            onSubmitDraft={(draft) => submitDraft(draft, products)}
           />
         ) : tab === "products" ? (
           <ProductManagement
