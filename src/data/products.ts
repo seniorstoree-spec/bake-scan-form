@@ -71,6 +71,11 @@ export async function deleteProduct(id: string) {
   if (error) throw error;
 }
 
+// Synchronous lookup from a products array
+export function getProductFrom(products: Product[], id: string): Product | undefined {
+  return products.find((p) => p.id === id);
+}
+
 // Keep synchronous helpers that work on a passed product
 export function getAvailableStages(product: Product): Array<{ value: string; label: string }> {
   const stages: Array<{ value: string; label: string }> = [];
