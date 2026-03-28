@@ -53,7 +53,7 @@ export default function DataEntryForm({
   const [newStage, setNewStage] = useState("");
 
   const activeDraft = drafts.find((d) => d.id === activeDraftId) ?? null;
-  const selectedProduct = newProduct ? getProduct(newProduct) : undefined;
+  const selectedProduct = newProduct ? products.find((p) => p.id === newProduct) : undefined;
   const availableStages = selectedProduct ? getAvailableStages(selectedProduct) : [];
 
   const handleCreate = () => {
