@@ -15,7 +15,7 @@ export interface Product {
 
 export type StageName = "dough" | "baking" | "final";
 
-export const STAGE_LABELS: Record<StageName, string> = {
+export const STAGE_LABELS: { [key in StageName]: string } = {
   dough: "Dough",
   baking: "After Baking",
   final: "After Filling",
