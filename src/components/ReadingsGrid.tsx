@@ -41,15 +41,15 @@ function ReadingsGridInner({ readings, range, onReadingChange }: ReadingsGridPro
     <div className="space-y-3">
       <div className="flex items-center gap-2">
         <div className="h-px flex-1 bg-border" />
-        <span className="text-xs font-bold uppercase tracking-widest text-accent">
-          Readings (grams)
+        <span className="text-xs font-bold tracking-widest text-accent">
+          القراءات (جرام)
         </span>
         <div className="h-px flex-1 bg-border" />
       </div>
 
       {range && (
         <p className="text-center text-xs text-muted-foreground">
-          Range: <span className="font-semibold text-foreground">{range.min}g – {range.max}g</span>
+          الرنج: <span className="font-semibold text-foreground">{range.min}جم – {range.max}جم</span>
         </p>
       )}
 
@@ -59,7 +59,7 @@ function ReadingsGridInner({ readings, range, onReadingChange }: ReadingsGridPro
           return (
             <div key={i} className="space-y-1">
               <Label className="text-[11px] font-medium text-muted-foreground">
-                R{i + 1}
+                ق{i + 1}
               </Label>
               <Input
                 ref={(el) => { refs.current[i] = el; }}

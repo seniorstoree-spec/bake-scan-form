@@ -17,8 +17,8 @@ export default function DraftList({ drafts, activeDraftId, onSelect, onDelete }:
   if (drafts.length === 0) {
     return (
       <div className="rounded-lg border border-dashed border-border p-6 text-center">
-        <p className="text-sm text-muted-foreground">No active drafts</p>
-        <p className="text-xs text-muted-foreground mt-1">Create a new entry above</p>
+        <p className="text-sm text-muted-foreground">لا توجد مسودات</p>
+        <p className="text-xs text-muted-foreground mt-1">أنشئ عملية جديدة أعلاه</p>
       </div>
     );
   }
@@ -35,7 +35,7 @@ export default function DraftList({ drafts, activeDraftId, onSelect, onDelete }:
             key={draft.id}
             onClick={() => onSelect(draft.id)}
             className={cn(
-              "w-full rounded-lg border p-3 text-left transition-colors",
+              "w-full rounded-lg border p-3 text-right transition-colors",
               isActive
                 ? "border-accent bg-accent/10"
                 : "border-border bg-card hover:border-accent/50"
@@ -44,7 +44,7 @@ export default function DraftList({ drafts, activeDraftId, onSelect, onDelete }:
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-semibold text-foreground">
-                  {product?.name ?? "Unknown"}
+                  {product?.name ?? "غير معروف"}
                 </p>
                 <p className="text-xs text-muted-foreground">
                   {STAGE_LABELS[draft.stage]} · {stats.filledCount}/12
@@ -55,7 +55,7 @@ export default function DraftList({ drafts, activeDraftId, onSelect, onDelete }:
                   variant={draft.status === "completed" ? "default" : "secondary"}
                   className="text-[10px]"
                 >
-                  {draft.status === "completed" ? "Ready" : "In Progress"}
+                  {draft.status === "completed" ? "مكتمل" : "قيد التنفيذ"}
                 </Badge>
                 <Button
                   variant="ghost"
