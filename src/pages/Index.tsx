@@ -80,7 +80,7 @@ const Index = () => {
             onDelete={deleteProduct}
           />
         ) : (
-          <Dashboard records={records} />
+          <Dashboard records={records} products={products} />
         )}
       </main>
     </div>

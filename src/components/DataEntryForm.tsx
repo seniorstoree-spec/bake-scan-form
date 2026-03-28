@@ -201,6 +201,7 @@ export default function DataEntryForm({
         </h2>
         <DraftList
           drafts={drafts}
+          products={products}
           activeDraftId={activeDraftId}
           onSelect={setActiveDraftId}
           onDelete={(id) => {
