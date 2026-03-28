@@ -31,11 +31,13 @@ export default function DraftList({ drafts, activeDraftId, onSelect, onDelete }:
         const isActive = draft.id === activeDraftId;
 
         return (
-          <button
+          <div
             key={draft.id}
             onClick={() => onSelect(draft.id)}
+            role="button"
+            tabIndex={0}
             className={cn(
-              "w-full rounded-lg border p-3 text-right transition-colors",
+              "w-full rounded-lg border p-3 text-right transition-colors cursor-pointer",
               isActive
                 ? "border-accent bg-accent/10"
                 : "border-border bg-card hover:border-accent/50"
