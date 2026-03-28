@@ -72,7 +72,7 @@ export default function DraftList({ drafts, activeDraftId, onSelect, onDelete }:
                 </Button>
               </div>
             </div>
-          </button>
+          </div>
         );
       })}
     </div>
