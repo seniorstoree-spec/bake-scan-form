@@ -1,10 +1,10 @@
 import { useState, useCallback, useEffect } from "react";
-import { Record, Draft } from "@/types";
+import { QCRecord, Draft } from "@/types";
 import { getProduct } from "@/data/products";
 
 const STORAGE_KEY = "qc_records";
 
-function loadRecords(): Record[] {
+function loadRecords(): QCRecord[] {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     return raw ? JSON.parse(raw) : [];
@@ -13,18 +13,18 @@ function loadRecords(): Record[] {
   }
 }
 
-function saveRecords(records: Record[]) {
+function saveRecords(records: QCRecord[]) {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
 }
 
 export function useRecords() {
-  const [records, setRecords] = useState<Record[]>(loadRecords);
+  const [records, setRecords] = useState<QCRecord[]>(loadRecords);
 
   useEffect(() => {
     saveRecords(records);
   }, [records]);
 
-  const submitDraft = useCallback((draft: Draft): Record | null => {
+  const submitDraft = useCallback((draft: Draft): QCRecord | null => {
     const filled = draft.readings.filter((r): r is number => r !== null);
     if (filled.length !== 12) return null;
 
@@ -34,7 +34,7 @@ export function useRecords() {
       ? filled.filter((v) => v < range.min || v > range.max).length
       : 0;
 
-    const record: Record = {
+    const record: QCRecord = {
       id: crypto.randomUUID(),
       productId: draft.productId,
       stage: draft.stage,

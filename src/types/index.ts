@@ -36,7 +36,7 @@ export interface Draft {
   updatedAt: string;
 }
 
-export interface Record {
+export interface QCRecord {
   id: string;
   productId: string;
   stage: StageName;
