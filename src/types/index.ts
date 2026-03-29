@@ -41,6 +41,11 @@ export interface Draft {
   updatedAt: string;
 }
 
+export interface QCReadingEntry {
+  value: number;
+  timestamp: string;
+}
+
 export interface QCRecord {
   id: string;
   productId: string;
@@ -48,7 +53,7 @@ export interface QCRecord {
   date: string;
   shift: ShiftType;
   engineer: string;
-  readings: number[];
+  readings: QCReadingEntry[];
   average: number;
   min: number;
   max: number;
