@@ -44,9 +44,9 @@ export default function Dashboard({ records, products }: DashboardProps) {
           </p>
         </div>
         <div className="rounded-lg border border-border bg-card p-4 text-center">
-          <AlertTriangle className={`mx-auto h-6 w-6 ${outOfRangeToday > 0 ? "text-destructive" : "text-success"}`} />
-          <p className={`mt-2 text-2xl font-bold ${outOfRangeToday > 0 ? "text-destructive" : "text-foreground"}`}>
-            {outOfRangeToday}
+          <AlertTriangle className={`mx-auto h-6 w-6 ${outOfRangeReadings > 0 ? "text-destructive" : "text-success"}`} />
+          <p className={`mt-2 text-2xl font-bold ${outOfRangeReadings > 0 ? "text-destructive" : "text-foreground"}`}>
+            {outOfRangeReadings}
           </p>
           <p className="text-[10px] font-semibold tracking-wider text-muted-foreground">
             خارج الرنج
