@@ -1,5 +1,5 @@
 import { useState, useCallback, useEffect } from "react";
-import { Draft, StageName, ShiftType, DraftStats, Product } from "@/types";
+import { Draft, StageName, ShiftType, DraftStats, Product, ReadingEntry } from "@/types";
 
 const STORAGE_KEY = "qc_drafts";
 
@@ -32,7 +32,7 @@ export function useDrafts() {
         date,
         shift,
         engineer,
-        readings: Array(12).fill(null),
+        readings: Array.from({ length: 12 }, () => ({ value: null, timestamp: null })),
         status: "in_progress",
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString(),
@@ -48,8 +48,11 @@ export function useDrafts() {
       prev.map((d) => {
         if (d.id !== draftId) return d;
         const readings = [...d.readings];
-        readings[index] = value;
-        const filledCount = readings.filter((r) => r !== null).length;
+        readings[index] = {
+          value,
+          timestamp: value !== null ? new Date().toISOString() : null,
+        };
+        const filledCount = readings.filter((r) => r.value !== null).length;
         return {
           ...d,
           readings,
@@ -79,7 +82,9 @@ export function useDrafts() {
 }
 
 export function getDraftStats(draft: Draft, products?: Product[]): DraftStats {
-  const filled = draft.readings.filter((r): r is number => r !== null);
+  const filled = draft.readings
+    .map((r) => r.value)
+    .filter((v): v is number => v !== null);
   if (filled.length === 0) {
     return { average: null, min: null, max: null, outOfRange: 0, filledCount: 0 };
   }
