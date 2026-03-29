@@ -17,7 +17,12 @@ export default function Dashboard({ records, products }: DashboardProps) {
   });
 
   const totalToday = todayRecords.length;
-  const outOfRangeToday = todayRecords.filter((r) => r.outOfRange > 0).length;
+
+  // Count per reading, not per record
+  const totalReadings = todayRecords.reduce((sum, r) => sum + r.readings.length, 0);
+  const outOfRangeReadings = todayRecords.reduce((sum, r) => sum + r.outOfRange, 0);
+  const withinRangeReadings = totalReadings - outOfRangeReadings;
+
   const avgWeight =
     todayRecords.length > 0
       ? Math.round(
