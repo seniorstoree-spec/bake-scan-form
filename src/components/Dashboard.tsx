@@ -1,14 +1,47 @@
-import { QCRecord, Product, STAGE_LABELS } from "@/types";
-import { AlertTriangle, CheckCircle2, ClipboardList, TrendingUp } from "lucide-react";
+import { useState, useMemo } from "react";
+import { QCRecord, Product, STAGE_LABELS, ReportFilters } from "@/types";
+import { AlertTriangle, CheckCircle2, ClipboardList, TrendingUp, Percent } from "lucide-react";
 import { isToday, parseISO } from "date-fns";
+import FilterBar from "./FilterBar";
+import TimeWeightChart from "./TimeWeightChart";
 
 interface DashboardProps {
   records: QCRecord[];
   products: Product[];
 }
 
+const defaultFilters: ReportFilters = {
+  dateFrom: "",
+  dateTo: "",
+  productId: "",
+  stage: "",
+  shift: "",
+};
+
 export default function Dashboard({ records, products }: DashboardProps) {
-  const todayRecords = records.filter((r) => {
+  const [filters, setFilters] = useState<ReportFilters>(defaultFilters);
+  const [showFilters, setShowFilters] = useState(false);
+
+  const filteredRecords = useMemo(() => {
+    return records.filter((r) => {
+      if (filters.productId && r.productId !== filters.productId) return false;
+      if (filters.stage && r.stage !== filters.stage) return false;
+      if (filters.shift && r.shift !== filters.shift) return false;
+      if (filters.dateFrom) {
+        const recordDate = r.date.slice(0, 10);
+        if (recordDate < filters.dateFrom) return false;
+      }
+      if (filters.dateTo) {
+        const recordDate = r.date.slice(0, 10);
+        if (recordDate > filters.dateTo) return false;
+      }
+      return true;
+    });
+  }, [records, filters]);
+
+  const hasActiveFilters = filters.productId || filters.stage || filters.shift || filters.dateFrom || filters.dateTo;
+
+  const displayRecords = hasActiveFilters ? filteredRecords : records.filter((r) => {
     try {
       return isToday(parseISO(r.submittedAt));
     } catch {
@@ -16,73 +49,97 @@ export default function Dashboard({ records, products }: DashboardProps) {
     }
   });
 
-  const totalToday = todayRecords.length;
-
-  // Count per reading, not per record
-  const totalReadings = todayRecords.reduce((sum, r) => sum + r.readings.length, 0);
-  const outOfRangeReadings = todayRecords.reduce((sum, r) => sum + r.outOfRange, 0);
+  const totalReadings = displayRecords.reduce((sum, r) => sum + r.readings.length, 0);
+  const outOfRangeReadings = displayRecords.reduce((sum, r) => sum + r.outOfRange, 0);
   const withinRangeReadings = totalReadings - outOfRangeReadings;
+  const errorPercent = totalReadings > 0 ? Math.round((outOfRangeReadings / totalReadings) * 100 * 10) / 10 : 0;
 
   const avgWeight =
-    todayRecords.length > 0
+    displayRecords.length > 0
       ? Math.round(
-          (todayRecords.reduce((a, r) => a + r.average, 0) / todayRecords.length) * 100
+          (displayRecords.reduce((a, r) => a + r.average, 0) / displayRecords.length) * 100
         ) / 100
       : 0;
 
-  const alerts = todayRecords.filter((r) => r.outOfRange >= 3);
+  const alerts = displayRecords.filter((r) => r.outOfRange >= 3);
 
   return (
     <div className="space-y-5">
+      <div className="flex items-center justify-between">
+        <h2 className="text-sm font-bold text-muted-foreground">
+          {hasActiveFilters ? "نتائج الفلترة" : "ملخص اليوم"}
+        </h2>
+        <button
+          onClick={() => setShowFilters(!showFilters)}
+          className="text-xs font-semibold text-accent hover:underline"
+        >
+          {showFilters ? "إخفاء الفلاتر" : "فلترة"}
+        </button>
+      </div>
+
+      {showFilters && (
+        <FilterBar filters={filters} products={products} onFilterChange={setFilters} />
+      )}
+
       {/* KPI Cards */}
-      <div className="grid grid-cols-2 gap-3">
-        <div className="rounded-lg border border-border bg-card p-4 text-center">
-          <ClipboardList className="mx-auto h-6 w-6 text-accent" />
-          <p className="mt-2 text-2xl font-bold text-foreground">{totalToday}</p>
-          <p className="text-[10px] font-semibold tracking-wider text-muted-foreground">
-            عمليات اليوم
-          </p>
+      <div className="grid grid-cols-3 gap-2">
+        <div className="rounded-lg border border-border bg-card p-3 text-center">
+          <ClipboardList className="mx-auto h-5 w-5 text-accent" />
+          <p className="mt-1 text-xl font-bold text-foreground">{displayRecords.length}</p>
+          <p className="text-[10px] font-semibold tracking-wider text-muted-foreground">عمليات</p>
         </div>
-        <div className="rounded-lg border border-border bg-card p-4 text-center">
-          <AlertTriangle className={`mx-auto h-6 w-6 ${outOfRangeReadings > 0 ? "text-destructive" : "text-success"}`} />
-          <p className={`mt-2 text-2xl font-bold ${outOfRangeReadings > 0 ? "text-destructive" : "text-foreground"}`}>
+        <div className="rounded-lg border border-border bg-card p-3 text-center">
+          <AlertTriangle className={`mx-auto h-5 w-5 ${outOfRangeReadings > 0 ? "text-destructive" : "text-success"}`} />
+          <p className={`mt-1 text-xl font-bold ${outOfRangeReadings > 0 ? "text-destructive" : "text-foreground"}`}>
             {outOfRangeReadings}
           </p>
-          <p className="text-[10px] font-semibold tracking-wider text-muted-foreground">
-            خارج الرنج
-          </p>
+          <p className="text-[10px] font-semibold tracking-wider text-muted-foreground">خارج الرنج</p>
         </div>
-        <div className="rounded-lg border border-border bg-card p-4 text-center">
-          <TrendingUp className="mx-auto h-6 w-6 text-accent" />
-          <p className="mt-2 text-2xl font-bold text-foreground">{avgWeight || "–"}</p>
-          <p className="text-[10px] font-semibold tracking-wider text-muted-foreground">
-            متوسط الوزن (جم)
+        <div className="rounded-lg border border-border bg-card p-3 text-center">
+          <Percent className={`mx-auto h-5 w-5 ${errorPercent > 10 ? "text-destructive" : "text-accent"}`} />
+          <p className={`mt-1 text-xl font-bold ${errorPercent > 10 ? "text-destructive" : "text-foreground"}`}>
+            {errorPercent}%
           </p>
-        </div>
-        <div className="rounded-lg border border-border bg-card p-4 text-center">
-          <CheckCircle2 className="mx-auto h-6 w-6 text-success" />
-          <p className="mt-2 text-2xl font-bold text-foreground">
-            {withinRangeReadings}
-          </p>
-          <p className="text-[10px] font-semibold tracking-wider text-muted-foreground">
-            ضمن الرنج
-          </p>
+          <p className="text-[10px] font-semibold tracking-wider text-muted-foreground">نسبة الخطأ</p>
         </div>
       </div>
+
+      <div className="grid grid-cols-3 gap-2">
+        <div className="rounded-lg border border-border bg-card p-3 text-center">
+          <TrendingUp className="mx-auto h-5 w-5 text-accent" />
+          <p className="mt-1 text-xl font-bold text-foreground">{avgWeight || "–"}</p>
+          <p className="text-[10px] font-semibold tracking-wider text-muted-foreground">متوسط الوزن</p>
+        </div>
+        <div className="rounded-lg border border-border bg-card p-3 text-center">
+          <CheckCircle2 className="mx-auto h-5 w-5 text-success" />
+          <p className="mt-1 text-xl font-bold text-foreground">{withinRangeReadings}</p>
+          <p className="text-[10px] font-semibold tracking-wider text-muted-foreground">ضمن الرنج</p>
+        </div>
+        <div className="rounded-lg border border-border bg-card p-3 text-center">
+          <ClipboardList className="mx-auto h-5 w-5 text-muted-foreground" />
+          <p className="mt-1 text-xl font-bold text-foreground">{totalReadings}</p>
+          <p className="text-[10px] font-semibold tracking-wider text-muted-foreground">إجمالي القراءات</p>
+        </div>
+      </div>
+
+      {/* Chart */}
+      {displayRecords.length > 0 && (
+        <TimeWeightChart
+          records={displayRecords}
+          products={products}
+          selectedProductId={filters.productId}
+          selectedStage={filters.stage}
+        />
+      )}
 
       {/* Alerts */}
       {alerts.length > 0 && (
         <div className="space-y-2">
-          <h3 className="text-sm font-bold tracking-wider text-destructive">
-            ⚠ تنبيهات الجودة
-          </h3>
+          <h3 className="text-sm font-bold tracking-wider text-destructive">⚠ تنبيهات الجودة</h3>
           {alerts.map((r) => {
             const product = products.find((p) => p.id === r.productId);
             return (
-              <div
-                key={r.id}
-                className="rounded-lg border border-destructive/30 bg-destructive/5 p-3"
-              >
+              <div key={r.id} className="rounded-lg border border-destructive/30 bg-destructive/5 p-3">
                 <p className="text-sm font-semibold text-foreground">
                   {product?.name} – {STAGE_LABELS[r.stage]}
                 </p>
@@ -97,9 +154,7 @@ export default function Dashboard({ records, products }: DashboardProps) {
 
       {/* Recent Records */}
       <div className="space-y-2">
-        <h3 className="text-sm font-bold tracking-wider text-muted-foreground">
-          آخر العمليات
-        </h3>
+        <h3 className="text-sm font-bold tracking-wider text-muted-foreground">آخر العمليات</h3>
         {records.length === 0 ? (
           <p className="text-sm text-muted-foreground text-center py-8">
             لا توجد عمليات بعد. سجّل مسودة لتظهر البيانات هنا.
@@ -109,14 +164,9 @@ export default function Dashboard({ records, products }: DashboardProps) {
             {records.slice(0, 20).map((r) => {
               const product = products.find((p) => p.id === r.productId);
               return (
-                <div
-                  key={r.id}
-                  className="rounded-lg border border-border bg-card p-3 flex items-center justify-between"
-                >
+                <div key={r.id} className="rounded-lg border border-border bg-card p-3 flex items-center justify-between">
                   <div>
-                    <p className="text-sm font-semibold text-foreground">
-                      {product?.name}
-                    </p>
+                    <p className="text-sm font-semibold text-foreground">{product?.name}</p>
                     <p className="text-xs text-muted-foreground">
                       {STAGE_LABELS[r.stage]} · {r.shift} · {r.engineer}
                     </p>

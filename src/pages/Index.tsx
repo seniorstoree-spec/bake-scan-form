@@ -1,14 +1,15 @@
 import { useState } from "react";
-import { ClipboardList, BarChart3, PenLine, Package } from "lucide-react";
+import { ClipboardList, BarChart3, PenLine, Package, FileText } from "lucide-react";
 import { useDrafts } from "@/hooks/useDrafts";
 import { useRecords } from "@/hooks/useRecords";
 import { useProducts } from "@/hooks/useProducts";
 import DataEntryForm from "@/components/DataEntryForm";
 import Dashboard from "@/components/Dashboard";
 import ProductManagement from "@/components/ProductManagement";
+import ReportsView from "@/components/ReportsView";
 import { cn } from "@/lib/utils";
 
-type Tab = "entry" | "products" | "dashboard";
+type Tab = "entry" | "products" | "reports" | "dashboard";
 
 const Index = () => {
   const [tab, setTab] = useState<Tab>("entry");
@@ -19,6 +20,7 @@ const Index = () => {
   const tabs: { key: Tab; label: string; icon: React.ReactNode }[] = [
     { key: "entry", label: "إدخال", icon: <PenLine className="h-4 w-4" /> },
     { key: "products", label: "الأصناف", icon: <Package className="h-4 w-4" /> },
+    { key: "reports", label: "التقارير", icon: <FileText className="h-4 w-4" /> },
     { key: "dashboard", label: "لوحة التحكم", icon: <BarChart3 className="h-4 w-4" /> },
   ];
 
@@ -47,7 +49,7 @@ const Index = () => {
               key={t.key}
               onClick={() => setTab(t.key)}
               className={cn(
-                "flex flex-1 items-center justify-center gap-2 py-3 text-sm font-semibold transition-colors",
+                "flex flex-1 items-center justify-center gap-1.5 py-3 text-xs font-semibold transition-colors",
                 tab === t.key
                   ? "border-b-2 border-accent text-accent"
                   : "text-muted-foreground hover:text-foreground"
@@ -79,6 +81,8 @@ const Index = () => {
             onUpdate={updateProduct}
             onDelete={deleteProduct}
           />
+        ) : tab === "reports" ? (
+          <ReportsView records={records} products={products} />
         ) : (
           <Dashboard records={records} products={products} />
         )}

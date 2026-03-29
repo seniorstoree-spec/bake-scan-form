@@ -68,3 +68,18 @@ export interface DraftStats {
   outOfRange: number;
   filledCount: number;
 }
+
+export interface ReportFilters {
+  dateFrom: string;
+  dateTo: string;
+  productId: string;
+  stage: StageName | "";
+  shift: ShiftType | "";
+}
+
+export interface SavedReport {
+  id: string;
+  name: string;
+  filters: ReportFilters;
+  createdAt: string;
+}
