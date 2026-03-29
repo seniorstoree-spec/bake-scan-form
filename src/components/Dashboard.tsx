@@ -62,7 +62,7 @@ export default function Dashboard({ records, products }: DashboardProps) {
         <div className="rounded-lg border border-border bg-card p-4 text-center">
           <CheckCircle2 className="mx-auto h-6 w-6 text-success" />
           <p className="mt-2 text-2xl font-bold text-foreground">
-            {totalToday - outOfRangeToday}
+            {withinRangeReadings}
           </p>
           <p className="text-[10px] font-semibold tracking-wider text-muted-foreground">
             ضمن الرنج
