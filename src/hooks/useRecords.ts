@@ -1,5 +1,5 @@
 import { useState, useCallback, useEffect } from "react";
-import { QCRecord, Draft, Product } from "@/types";
+import { QCRecord, QCReadingEntry, Draft, Product } from "@/types";
 
 const STORAGE_KEY = "qc_records";
 
@@ -24,14 +24,22 @@ export function useRecords() {
   }, [records]);
 
   const submitDraft = useCallback((draft: Draft, products?: Product[]): QCRecord | null => {
-    const filled = draft.readings.filter((r): r is number => r !== null);
-    if (filled.length !== 12) return null;
+    const filledEntries = draft.readings.filter(
+      (r): r is { value: number; timestamp: string } => r.value !== null && r.timestamp !== null
+    );
+    if (filledEntries.length !== 12) return null;
 
+    const values = filledEntries.map((r) => r.value);
     const product = products?.find((p) => p.id === draft.productId);
     const range = product?.stages[draft.stage];
     const outOfRange = range
-      ? filled.filter((v) => v < range.min || v > range.max).length
+      ? values.filter((v) => v < range.min || v > range.max).length
       : 0;
+
+    const readings: QCReadingEntry[] = filledEntries.map((r) => ({
+      value: r.value,
+      timestamp: r.timestamp,
+    }));
 
     const record: QCRecord = {
       id: crypto.randomUUID(),
@@ -40,10 +48,10 @@ export function useRecords() {
       date: draft.date,
       shift: draft.shift,
       engineer: draft.engineer,
-      readings: filled,
-      average: Math.round((filled.reduce((a, b) => a + b, 0) / filled.length) * 100) / 100,
-      min: Math.min(...filled),
-      max: Math.max(...filled),
+      readings,
+      average: Math.round((values.reduce((a, b) => a + b, 0) / values.length) * 100) / 100,
+      min: Math.min(...values),
+      max: Math.max(...values),
       outOfRange,
       submittedAt: new Date().toISOString(),
     };

@@ -2,10 +2,11 @@ import { useRef, memo } from "react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
-import { StageRange } from "@/types";
+import { StageRange, ReadingEntry } from "@/types";
+import { format, parseISO } from "date-fns";
 
 interface ReadingsGridProps {
-  readings: (number | null)[];
+  readings: ReadingEntry[];
   range: StageRange | undefined;
   onReadingChange: (index: number, value: number | null) => void;
 }
@@ -55,7 +56,8 @@ function ReadingsGridInner({ readings, range, onReadingChange }: ReadingsGridPro
 
       <div className="grid grid-cols-3 gap-2.5">
         {Array.from({ length: 12 }, (_, i) => {
-          const status = getStatus(readings[i]);
+          const entry = readings[i];
+          const status = getStatus(entry?.value ?? null);
           return (
             <div key={i} className="space-y-1">
               <Label className="text-[11px] font-medium text-muted-foreground">
@@ -70,11 +72,16 @@ function ReadingsGridInner({ readings, range, onReadingChange }: ReadingsGridPro
                 )}
                 inputMode="decimal"
                 placeholder="0.0"
-                value={readings[i] !== null ? String(readings[i]) : ""}
+                value={entry?.value !== null && entry?.value !== undefined ? String(entry.value) : ""}
                 onChange={(e) => handleChange(i, e.target.value)}
                 onKeyDown={(e) => handleKeyDown(e, i)}
                 maxLength={10}
               />
+              {entry?.timestamp && (
+                <p className="text-[9px] text-muted-foreground text-center">
+                  {format(parseISO(entry.timestamp), "hh:mm a")}
+                </p>
+              )}
             </div>
           );
         })}

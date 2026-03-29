@@ -23,6 +23,11 @@ export const STAGE_LABELS: { [key in StageName]: string } = {
 
 export type ShiftType = "صباحي" | "مسائي";
 
+export interface ReadingEntry {
+  value: number | null;
+  timestamp: string | null;
+}
+
 export interface Draft {
   id: string;
   productId: string;
@@ -30,10 +35,15 @@ export interface Draft {
   date: string;
   shift: ShiftType;
   engineer: string;
-  readings: (number | null)[];
+  readings: ReadingEntry[];
   status: "in_progress" | "completed";
   createdAt: string;
   updatedAt: string;
+}
+
+export interface QCReadingEntry {
+  value: number;
+  timestamp: string;
 }
 
 export interface QCRecord {
@@ -43,7 +53,7 @@ export interface QCRecord {
   date: string;
   shift: ShiftType;
   engineer: string;
-  readings: number[];
+  readings: QCReadingEntry[];
   average: number;
   min: number;
   max: number;
