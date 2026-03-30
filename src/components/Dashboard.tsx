@@ -54,12 +54,11 @@ export default function Dashboard({ records, products }: DashboardProps) {
   const withinRangeReadings = totalReadings - outOfRangeReadings;
   const errorPercent = totalReadings > 0 ? Math.round((outOfRangeReadings / totalReadings) * 100 * 10) / 10 : 0;
 
-  const avgWeight =
-    displayRecords.length > 0
-      ? Math.round(
-          (displayRecords.reduce((a, r) => a + r.average, 0) / displayRecords.length) * 100
-        ) / 100
-      : 0;
+  const avgWeight = useMemo(() => {
+    const validAvgs = displayRecords.map((r) => r.average).filter((v) => !isNaN(v) && v != null);
+    if (validAvgs.length === 0) return 0;
+    return Math.round((validAvgs.reduce((a, b) => a + b, 0) / validAvgs.length) * 100) / 100;
+  }, [displayRecords]);
 
   const alerts = displayRecords.filter((r) => r.outOfRange >= 3);
 
