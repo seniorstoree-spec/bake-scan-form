@@ -3,23 +3,18 @@ export interface StageRange {
   max: number;
 }
 
+export interface Stage {
+  id: string;
+  name: string;
+  label: string;
+  sortOrder: number;
+}
+
 export interface Product {
   id: string;
   name: string;
-  stages: {
-    dough?: StageRange;
-    baking?: StageRange;
-    final?: StageRange;
-  };
+  stages: Record<string, StageRange>;
 }
-
-export type StageName = "dough" | "baking" | "final";
-
-export const STAGE_LABELS: { [key in StageName]: string } = {
-  dough: "عجين",
-  baking: "تسوية",
-  final: "فينش",
-};
 
 export type ShiftType = "صباحي" | "مسائي";
 
@@ -31,7 +26,7 @@ export interface ReadingEntry {
 export interface Draft {
   id: string;
   productId: string;
-  stage: StageName;
+  stage: string;
   date: string;
   shift: ShiftType;
   engineer: string;
@@ -49,7 +44,7 @@ export interface QCReadingEntry {
 export interface QCRecord {
   id: string;
   productId: string;
-  stage: StageName;
+  stage: string;
   date: string;
   shift: ShiftType;
   engineer: string;
@@ -73,7 +68,7 @@ export interface ReportFilters {
   dateFrom: string;
   dateTo: string;
   productId: string;
-  stage: StageName | "";
+  stage: string;
   shift: ShiftType | "";
 }
 
