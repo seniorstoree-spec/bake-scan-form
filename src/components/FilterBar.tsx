@@ -9,12 +9,13 @@ import { getAvailableStages } from "@/data/products";
 interface FilterBarProps {
   filters: ReportFilters;
   products: Product[];
+  stageLabels: Record<string, string>;
   onFilterChange: (filters: ReportFilters) => void;
 }
 
-export default function FilterBar({ filters, products, onFilterChange }: FilterBarProps) {
+export default function FilterBar({ filters, products, stageLabels, onFilterChange }: FilterBarProps) {
   const selectedProduct = products.find((p) => p.id === filters.productId);
-  const availableStages = selectedProduct ? getAvailableStages(selectedProduct) : [];
+  const availableStages = selectedProduct ? getAvailableStages(selectedProduct, stageLabels) : [];
 
   const update = (key: keyof ReportFilters, value: string) => {
     const next = { ...filters, [key]: value };

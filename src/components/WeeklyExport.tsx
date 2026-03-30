@@ -1,4 +1,4 @@
-import { QCRecord, Product, STAGE_LABELS } from "@/types";
+import { QCRecord, Product } from "@/types";
 import { Button } from "@/components/ui/button";
 import { Download } from "lucide-react";
 import { format, parseISO } from "date-fns";
@@ -8,9 +8,10 @@ import * as XLSX from "xlsx";
 interface WeeklyExportProps {
   records: QCRecord[];
   products: Product[];
+  stageLabels: Record<string, string>;
 }
 
-export default function WeeklyExport({ records, products }: WeeklyExportProps) {
+export default function WeeklyExport({ records, products, stageLabels }: WeeklyExportProps) {
   const exportExcel = () => {
     if (records.length === 0) {
       toast.error("لا توجد بيانات للتصدير");
@@ -21,7 +22,7 @@ export default function WeeklyExport({ records, products }: WeeklyExportProps) {
       const product = products.find((p) => p.id === r.productId);
       return {
         الصنف: product?.name ?? "غير معروف",
-        المرحلة: STAGE_LABELS[r.stage],
+        المرحلة: stageLabels[r.stage] ?? r.stage,
         الشيفت: r.shift,
         التاريخ: format(parseISO(r.date), "dd/MM/yyyy"),
         المهندس: r.engineer,
@@ -51,18 +52,16 @@ export default function WeeklyExport({ records, products }: WeeklyExportProps) {
     const printContent = records.map((r) => {
       const product = products.find((p) => p.id === r.productId);
       const readingsHtml = r.readings
-        .map(
-          (rd, i) =>
-            `<tr><td>${i + 1}</td><td>${rd.value} جم</td><td>${format(
-              new Date(rd.timestamp),
-              "hh:mm a"
-            )}</td></tr>`
-        )
+        .map((rd, i) => {
+          const date = new Date(rd.timestamp);
+          const timeStr = isNaN(date.getTime()) ? "—" : format(date, "hh:mm a");
+          return `<tr><td>${i + 1}</td><td>${rd.value} جم</td><td>${timeStr}</td></tr>`;
+        })
         .join("");
 
       return `
         <div style="page-break-inside:avoid;margin-bottom:20px;border:1px solid #ddd;padding:12px;border-radius:8px">
-          <h3 style="margin:0 0 8px">${product?.name} – ${STAGE_LABELS[r.stage]}</h3>
+          <h3 style="margin:0 0 8px">${product?.name} – ${stageLabels[r.stage] ?? r.stage}</h3>
           <p style="font-size:12px;color:#666;margin:0 0 8px">${format(parseISO(r.date), "dd/MM/yyyy")} · ${r.shift} · ${r.engineer}</p>
           <p style="font-size:12px;margin:0 0 8px">المتوسط: ${r.average} | الأدنى: ${r.min} | الأقصى: ${r.max} | خارج الرنج: ${r.outOfRange}</p>
           <table style="width:100%;border-collapse:collapse;font-size:11px">

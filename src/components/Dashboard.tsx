@@ -1,5 +1,5 @@
 import { useState, useMemo } from "react";
-import { QCRecord, Product, STAGE_LABELS, ReportFilters } from "@/types";
+import { QCRecord, Product, ReportFilters } from "@/types";
 import { AlertTriangle, CheckCircle2, ClipboardList, TrendingUp, Percent } from "lucide-react";
 import { isToday, parseISO } from "date-fns";
 import FilterBar from "./FilterBar";
@@ -8,6 +8,7 @@ import TimeWeightChart from "./TimeWeightChart";
 interface DashboardProps {
   records: QCRecord[];
   products: Product[];
+  stageLabels: Record<string, string>;
 }
 
 const defaultFilters: ReportFilters = {
@@ -18,7 +19,7 @@ const defaultFilters: ReportFilters = {
   shift: "",
 };
 
-export default function Dashboard({ records, products }: DashboardProps) {
+export default function Dashboard({ records, products, stageLabels }: DashboardProps) {
   const [filters, setFilters] = useState<ReportFilters>(defaultFilters);
   const [showFilters, setShowFilters] = useState(false);
 
@@ -77,7 +78,7 @@ export default function Dashboard({ records, products }: DashboardProps) {
       </div>
 
       {showFilters && (
-        <FilterBar filters={filters} products={products} onFilterChange={setFilters} />
+        <FilterBar filters={filters} products={products} stageLabels={stageLabels} onFilterChange={setFilters} />
       )}
 
       {/* KPI Cards */}
@@ -140,7 +141,7 @@ export default function Dashboard({ records, products }: DashboardProps) {
             return (
               <div key={r.id} className="rounded-lg border border-destructive/30 bg-destructive/5 p-3">
                 <p className="text-sm font-semibold text-foreground">
-                  {product?.name} – {STAGE_LABELS[r.stage]}
+                  {product?.name} – {stageLabels[r.stage] ?? r.stage}
                 </p>
                 <p className="text-xs text-muted-foreground">
                   {r.outOfRange} خارج الرنج · المتوسط: {r.average}جم · {r.engineer}
@@ -167,7 +168,7 @@ export default function Dashboard({ records, products }: DashboardProps) {
                   <div>
                     <p className="text-sm font-semibold text-foreground">{product?.name}</p>
                     <p className="text-xs text-muted-foreground">
-                      {STAGE_LABELS[r.stage]} · {r.shift} · {r.engineer}
+                      {stageLabels[r.stage] ?? r.stage} · {r.shift} · {r.engineer}
                     </p>
                   </div>
                   <div className="text-left">

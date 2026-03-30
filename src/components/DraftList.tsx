@@ -1,4 +1,4 @@
-import { Draft, Product, STAGE_LABELS } from "@/types";
+import { Draft, Product } from "@/types";
 import { getDraftStats } from "@/hooks/useDrafts";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -8,12 +8,13 @@ import { cn } from "@/lib/utils";
 interface DraftListProps {
   drafts: Draft[];
   products: Product[];
+  stageLabels: Record<string, string>;
   activeDraftId: string | null;
   onSelect: (id: string) => void;
   onDelete: (id: string) => void;
 }
 
-export default function DraftList({ drafts, products, activeDraftId, onSelect, onDelete }: DraftListProps) {
+export default function DraftList({ drafts, products, stageLabels, activeDraftId, onSelect, onDelete }: DraftListProps) {
   if (drafts.length === 0) {
     return (
       <div className="rounded-lg border border-dashed border-border p-6 text-center">
@@ -49,7 +50,7 @@ export default function DraftList({ drafts, products, activeDraftId, onSelect, o
                   {product?.name ?? "غير معروف"}
                 </p>
                 <p className="text-xs text-muted-foreground">
-                  {STAGE_LABELS[draft.stage]} · {stats.filledCount}/12
+                  {stageLabels[draft.stage] ?? draft.stage} · {stats.filledCount}/12
                 </p>
               </div>
               <div className="flex items-center gap-1.5">
