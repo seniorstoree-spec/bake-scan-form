@@ -32,14 +32,16 @@ export default function TimeWeightChart({
       const recRange = product?.stages[record.stage];
 
       record.readings.forEach((reading) => {
+        const date = new Date(reading.timestamp);
+        if (isNaN(date.getTime())) return;
         let status = "in-range";
         if (recRange) {
           if (reading.value < recRange.min) status = "below";
           else if (reading.value > recRange.max) status = "above";
         }
         points.push({
-          time: new Date(reading.timestamp).getTime(),
-          timeLabel: format(new Date(reading.timestamp), "HH:mm"),
+          time: date.getTime(),
+          timeLabel: format(date, "HH:mm"),
           value: reading.value,
           status,
         });
