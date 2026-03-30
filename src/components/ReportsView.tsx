@@ -48,9 +48,9 @@ export default function ReportsView({ records, products }: ReportsViewProps) {
   }, [records, filters]);
 
   const summary = useMemo(() => {
-    const allValues = filteredRecords.flatMap((r) => r.readings.map((rd) => rd.value));
+    const allValues = filteredRecords.flatMap((r) => r.readings.map((rd) => rd.value)).filter((v) => !isNaN(v) && v != null);
     const totalReadings = allValues.length;
-    const outOfRange = filteredRecords.reduce((sum, r) => sum + r.outOfRange, 0);
+    const outOfRange = filteredRecords.reduce((sum, r) => sum + (isNaN(r.outOfRange) ? 0 : r.outOfRange), 0);
     if (totalReadings === 0) return null;
     return {
       totalRecords: filteredRecords.length,
