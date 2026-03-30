@@ -1,5 +1,5 @@
 import { useState, useCallback, useEffect } from "react";
-import { Draft, StageName, ShiftType, DraftStats, Product, ReadingEntry } from "@/types";
+import { Draft, ShiftType, DraftStats, Product, ReadingEntry } from "@/types";
 
 const STORAGE_KEY = "qc_drafts";
 
@@ -24,7 +24,7 @@ export function useDrafts() {
   }, [drafts]);
 
   const createDraft = useCallback(
-    (productId: string, stage: StageName, date: string, shift: ShiftType, engineer: string): Draft => {
+    (productId: string, stage: string, date: string, shift: ShiftType, engineer: string): Draft => {
       const draft: Draft = {
         id: crypto.randomUUID(),
         productId,

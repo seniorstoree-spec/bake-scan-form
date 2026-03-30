@@ -15,6 +15,7 @@ type ReportTab = "details" | "chart" | "compare" | "shifts";
 interface ReportsViewProps {
   records: QCRecord[];
   products: Product[];
+  stageLabels: Record<string, string>;
 }
 
 const defaultFilters: ReportFilters = {
@@ -25,7 +26,7 @@ const defaultFilters: ReportFilters = {
   shift: "",
 };
 
-export default function ReportsView({ records, products }: ReportsViewProps) {
+export default function ReportsView({ records, products, stageLabels }: ReportsViewProps) {
   const [filters, setFilters] = useState<ReportFilters>(defaultFilters);
   const [tab, setTab] = useState<ReportTab>("details");
   const { savedReports, saveReport, deleteReport } = useSavedReports();
@@ -72,7 +73,7 @@ export default function ReportsView({ records, products }: ReportsViewProps) {
 
   return (
     <div className="space-y-4">
-      <FilterBar filters={filters} products={products} onFilterChange={setFilters} />
+      <FilterBar filters={filters} products={products} stageLabels={stageLabels} onFilterChange={setFilters} />
 
       {summary && (
         <div className="grid grid-cols-3 gap-2">
@@ -112,7 +113,7 @@ export default function ReportsView({ records, products }: ReportsViewProps) {
       </div>
 
       {tab === "details" && (
-        <ReadingsDetailTable records={filteredRecords} products={products} />
+        <ReadingsDetailTable records={filteredRecords} products={products} stageLabels={stageLabels} />
       )}
 
       {tab === "chart" && (
@@ -130,7 +131,7 @@ export default function ReportsView({ records, products }: ReportsViewProps) {
         <ShiftComparison records={filteredRecords} products={products} />
       )}
 
-      <WeeklyExport records={filteredRecords} products={products} />
+      <WeeklyExport records={filteredRecords} products={products} stageLabels={stageLabels} />
 
       <SavedReportsPanel
         savedReports={savedReports}

@@ -34,9 +34,12 @@ export function useProducts() {
       .on(
         "postgres_changes",
         { event: "*", schema: "public", table: "products" },
-        () => {
-          loadProducts();
-        }
+        () => loadProducts()
+      )
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "product_stages" },
+        () => loadProducts()
       )
       .subscribe();
 

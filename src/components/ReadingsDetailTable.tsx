@@ -1,4 +1,4 @@
-import { QCRecord, Product, STAGE_LABELS } from "@/types";
+import { QCRecord, Product } from "@/types";
 import { format, parseISO } from "date-fns";
 import { useState } from "react";
 import { ChevronDown, ChevronUp } from "lucide-react";
@@ -6,9 +6,10 @@ import { ChevronDown, ChevronUp } from "lucide-react";
 interface ReadingsDetailTableProps {
   records: QCRecord[];
   products: Product[];
+  stageLabels: Record<string, string>;
 }
 
-export default function ReadingsDetailTable({ records, products }: ReadingsDetailTableProps) {
+export default function ReadingsDetailTable({ records, products, stageLabels }: ReadingsDetailTableProps) {
   const [expandedId, setExpandedId] = useState<string | null>(null);
 
   if (records.length === 0) {
@@ -34,7 +35,7 @@ export default function ReadingsDetailTable({ records, products }: ReadingsDetai
             >
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-semibold text-foreground truncate">
-                  {product?.name} – {STAGE_LABELS[record.stage]}
+                  {product?.name} – {stageLabels[record.stage] ?? record.stage}
                 </p>
                 <p className="text-xs text-muted-foreground">
                   {format(parseISO(record.date), "dd/MM/yyyy")} · {record.shift} · {record.engineer}
@@ -86,13 +87,13 @@ export default function ReadingsDetailTable({ records, products }: ReadingsDetai
                         const inRange = range
                           ? reading.value >= range.min && reading.value <= range.max
                           : true;
+                        const date = new Date(reading.timestamp);
+                        const timeStr = isNaN(date.getTime()) ? "—" : format(date, "hh:mm:ss a");
                         return (
                           <tr key={i} className="border-b border-border/50">
                             <td className="py-1.5 text-muted-foreground">{i + 1}</td>
                             <td className="py-1.5 font-mono font-semibold">{reading.value} جم</td>
-                            <td className="py-1.5 text-muted-foreground">
-                              {format(new Date(reading.timestamp), "hh:mm:ss a")}
-                            </td>
+                            <td className="py-1.5 text-muted-foreground">{timeStr}</td>
                             <td className="py-1.5">
                               <span
                                 className={`inline-block px-1.5 py-0.5 rounded text-[10px] font-semibold ${

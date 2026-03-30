@@ -18,7 +18,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Product, StageName, ShiftType, Draft, STAGE_LABELS } from "@/types";
+import { Product, ShiftType, Draft } from "@/types";
 import { getAvailableStages } from "@/data/products";
 import { getDraftStats } from "@/hooks/useDrafts";
 import ReadingsGrid from "./ReadingsGrid";
@@ -29,7 +29,8 @@ import { toast } from "sonner";
 interface DataEntryFormProps {
   products: Product[];
   drafts: Draft[];
-  onCreateDraft: (productId: string, stage: StageName, date: string, shift: ShiftType, engineer: string) => Draft;
+  stageLabels: Record<string, string>;
+  onCreateDraft: (productId: string, stage: string, date: string, shift: ShiftType, engineer: string) => Draft;
   onUpdateReading: (draftId: string, index: number, value: number | null) => void;
   onUpdateMeta: (draftId: string, updates: Partial<Pick<Draft, "date" | "shift" | "engineer">>) => void;
   onDeleteDraft: (draftId: string) => void;
@@ -39,6 +40,7 @@ interface DataEntryFormProps {
 export default function DataEntryForm({
   products,
   drafts,
+  stageLabels,
   onCreateDraft,
   onUpdateReading,
   onUpdateMeta,
@@ -54,7 +56,7 @@ export default function DataEntryForm({
 
   const activeDraft = drafts.find((d) => d.id === activeDraftId) ?? null;
   const selectedProduct = newProduct ? products.find((p) => p.id === newProduct) : undefined;
-  const availableStages = selectedProduct ? getAvailableStages(selectedProduct) : [];
+  const availableStages = selectedProduct ? getAvailableStages(selectedProduct, stageLabels) : [];
 
   const handleCreate = () => {
     if (!newEngineer.trim()) {
@@ -71,7 +73,7 @@ export default function DataEntryForm({
     }
     const draft = onCreateDraft(
       newProduct,
-      newStage as StageName,
+      newStage,
       newDate.toISOString(),
       newShift,
       newEngineer.trim()
@@ -94,7 +96,7 @@ export default function DataEntryForm({
   };
 
   const activeProduct = activeDraft ? products.find((p) => p.id === activeDraft.productId) : undefined;
-  const activeRange = activeProduct?.stages[activeDraft?.stage ?? "dough"];
+  const activeRange = activeProduct?.stages[activeDraft?.stage ?? ""];
   const activeStats = activeDraft ? getDraftStats(activeDraft) : null;
 
   return (
@@ -202,6 +204,7 @@ export default function DataEntryForm({
         <DraftList
           drafts={drafts}
           products={products}
+          stageLabels={stageLabels}
           activeDraftId={activeDraftId}
           onSelect={setActiveDraftId}
           onDelete={(id) => {
@@ -220,7 +223,7 @@ export default function DataEntryForm({
                 {activeProduct?.name}
               </h2>
               <p className="text-xs text-muted-foreground">
-                {STAGE_LABELS[activeDraft.stage]} · {activeDraft.engineer} · {activeDraft.shift}
+                {stageLabels[activeDraft.stage] ?? activeDraft.stage} · {activeDraft.engineer} · {activeDraft.shift}
               </p>
             </div>
           </div>

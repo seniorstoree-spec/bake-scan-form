@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Product, StageName, STAGE_LABELS, StageRange } from "@/types";
+import { Product, Stage, StageRange } from "@/types";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -27,60 +27,58 @@ import { toast } from "sonner";
 
 interface ProductManagementProps {
   products: Product[];
+  stages: Stage[];
+  stageLabels: Record<string, string>;
   onAdd: (product: Product) => Promise<void> | void;
   onUpdate: (id: string, product: Product) => Promise<void> | void;
   onDelete: (id: string) => Promise<void> | void;
 }
 
-const STAGES: StageName[] = ["dough", "baking", "final"];
-
 interface FormState {
   name: string;
-  enabledStages: Record<StageName, boolean>;
-  ranges: Record<StageName, { min: string; max: string }>;
+  enabledStages: Record<string, boolean>;
+  ranges: Record<string, { min: string; max: string }>;
 }
 
-const emptyForm: FormState = {
-  name: "",
-  enabledStages: { dough: false, baking: false, final: false },
-  ranges: {
-    dough: { min: "", max: "" },
-    baking: { min: "", max: "" },
-    final: { min: "", max: "" },
-  },
-};
-
-function productToForm(p: Product): FormState {
-  return {
-    name: p.name,
-    enabledStages: {
-      dough: !!p.stages.dough,
-      baking: !!p.stages.baking,
-      final: !!p.stages.final,
-    },
-    ranges: {
-      dough: { min: p.stages.dough?.min?.toString() ?? "", max: p.stages.dough?.max?.toString() ?? "" },
-      baking: { min: p.stages.baking?.min?.toString() ?? "", max: p.stages.baking?.max?.toString() ?? "" },
-      final: { min: p.stages.final?.min?.toString() ?? "", max: p.stages.final?.max?.toString() ?? "" },
-    },
-  };
+function createEmptyForm(stages: Stage[]): FormState {
+  const enabledStages: Record<string, boolean> = {};
+  const ranges: Record<string, { min: string; max: string }> = {};
+  stages.forEach((s) => {
+    enabledStages[s.name] = false;
+    ranges[s.name] = { min: "", max: "" };
+  });
+  return { name: "", enabledStages, ranges };
 }
 
-export default function ProductManagement({ products, onAdd, onUpdate, onDelete }: ProductManagementProps) {
+function productToForm(p: Product, stages: Stage[]): FormState {
+  const enabledStages: Record<string, boolean> = {};
+  const ranges: Record<string, { min: string; max: string }> = {};
+  stages.forEach((s) => {
+    const range = p.stages[s.name];
+    enabledStages[s.name] = !!range;
+    ranges[s.name] = {
+      min: range?.min?.toString() ?? "",
+      max: range?.max?.toString() ?? "",
+    };
+  });
+  return { name: p.name, enabledStages, ranges };
+}
+
+export default function ProductManagement({ products, stages, stageLabels, onAdd, onUpdate, onDelete }: ProductManagementProps) {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
-  const [form, setForm] = useState<FormState>({ ...emptyForm });
+  const [form, setForm] = useState<FormState>(createEmptyForm(stages));
   const [deleteId, setDeleteId] = useState<string | null>(null);
 
   const openAdd = () => {
     setEditingId(null);
-    setForm({ ...emptyForm, enabledStages: { ...emptyForm.enabledStages }, ranges: { ...emptyForm.ranges } });
+    setForm(createEmptyForm(stages));
     setDialogOpen(true);
   };
 
   const openEdit = (p: Product) => {
     setEditingId(p.id);
-    setForm(productToForm(p));
+    setForm(productToForm(p, stages));
     setDialogOpen(true);
   };
 
@@ -89,21 +87,21 @@ export default function ProductManagement({ products, onAdd, onUpdate, onDelete 
       toast.error("أدخل اسم الصنف");
       return false;
     }
-    const hasStage = STAGES.some((s) => form.enabledStages[s]);
+    const hasStage = stages.some((s) => form.enabledStages[s.name]);
     if (!hasStage) {
       toast.error("فعّل مرحلة واحدة على الأقل");
       return false;
     }
-    for (const s of STAGES) {
-      if (!form.enabledStages[s]) continue;
-      const min = parseFloat(form.ranges[s].min);
-      const max = parseFloat(form.ranges[s].max);
+    for (const s of stages) {
+      if (!form.enabledStages[s.name]) continue;
+      const min = parseFloat(form.ranges[s.name].min);
+      const max = parseFloat(form.ranges[s.name].max);
       if (isNaN(min) || isNaN(max)) {
-        toast.error(`أدخل الرنج لمرحلة ${STAGE_LABELS[s]}`);
+        toast.error(`أدخل الرنج لمرحلة ${s.label}`);
         return false;
       }
       if (min >= max) {
-        toast.error(`أقل وزن يجب أن يكون أقل من أعلى وزن في ${STAGE_LABELS[s]}`);
+        toast.error(`أقل وزن يجب أن يكون أقل من أعلى وزن في ${s.label}`);
         return false;
       }
     }
@@ -112,16 +110,16 @@ export default function ProductManagement({ products, onAdd, onUpdate, onDelete 
 
   const handleSave = () => {
     if (!validate()) return;
-    const stages: Product["stages"] = {};
-    for (const s of STAGES) {
-      if (form.enabledStages[s]) {
-        stages[s] = { min: parseFloat(form.ranges[s].min), max: parseFloat(form.ranges[s].max) };
+    const productStages: Record<string, StageRange> = {};
+    for (const s of stages) {
+      if (form.enabledStages[s.name]) {
+        productStages[s.name] = { min: parseFloat(form.ranges[s.name].min), max: parseFloat(form.ranges[s.name].max) };
       }
     }
     const product: Product = {
       id: editingId ?? crypto.randomUUID(),
       name: form.name.trim(),
-      stages,
+      stages: productStages,
     };
     if (editingId) {
       onUpdate(editingId, product);
@@ -170,15 +168,11 @@ export default function ProductManagement({ products, onAdd, onUpdate, onDelete 
                 <div className="flex-1 min-w-0">
                   <p className="font-bold text-foreground">{p.name}</p>
                   <div className="flex flex-wrap gap-1 mt-1.5">
-                    {p.stages.dough && (
-                      <Badge variant="secondary" className="text-[10px]">عجين: {formatRange(p.stages.dough)}</Badge>
-                    )}
-                    {p.stages.baking && (
-                      <Badge variant="secondary" className="text-[10px]">تسوية: {formatRange(p.stages.baking)}</Badge>
-                    )}
-                    {p.stages.final && (
-                      <Badge variant="secondary" className="text-[10px]">فينش: {formatRange(p.stages.final)}</Badge>
-                    )}
+                    {Object.entries(p.stages).map(([stageName, range]) => (
+                      <Badge key={stageName} variant="secondary" className="text-[10px]">
+                        {stageLabels[stageName] ?? stageName}: {formatRange(range)}
+                      </Badge>
+                    ))}
                   </div>
                 </div>
                 <div className="flex gap-1">
@@ -214,34 +208,34 @@ export default function ProductManagement({ products, onAdd, onUpdate, onDelete 
 
             <div className="space-y-3">
               <Label className="text-xs font-semibold text-muted-foreground">المراحل والرنجات (جرام)</Label>
-              {STAGES.map((stage) => (
-                <div key={stage} className="rounded-lg border border-border p-3 space-y-2">
+              {stages.map((stage) => (
+                <div key={stage.id} className="rounded-lg border border-border p-3 space-y-2">
                   <div className="flex items-center gap-2">
                     <Checkbox
-                      checked={form.enabledStages[stage]}
+                      checked={form.enabledStages[stage.name] ?? false}
                       onCheckedChange={(checked) =>
                         setForm({
                           ...form,
-                          enabledStages: { ...form.enabledStages, [stage]: !!checked },
+                          enabledStages: { ...form.enabledStages, [stage.name]: !!checked },
                         })
                       }
                     />
-                    <span className="text-sm font-semibold">{STAGE_LABELS[stage]}</span>
+                    <span className="text-sm font-semibold">{stage.label}</span>
                   </div>
-                  {form.enabledStages[stage] && (
+                  {form.enabledStages[stage.name] && (
                     <div className="grid grid-cols-2 gap-2">
                       <div className="space-y-1">
                         <Label className="text-[10px] text-muted-foreground">أقل وزن</Label>
                         <Input
                           className="h-10"
                           inputMode="decimal"
-                          value={form.ranges[stage].min}
+                          value={form.ranges[stage.name]?.min ?? ""}
                           onChange={(e) =>
                             setForm({
                               ...form,
                               ranges: {
                                 ...form.ranges,
-                                [stage]: { ...form.ranges[stage], min: e.target.value },
+                                [stage.name]: { ...form.ranges[stage.name], min: e.target.value },
                               },
                             })
                           }
@@ -252,13 +246,13 @@ export default function ProductManagement({ products, onAdd, onUpdate, onDelete 
                         <Input
                           className="h-10"
                           inputMode="decimal"
-                          value={form.ranges[stage].max}
+                          value={form.ranges[stage.name]?.max ?? ""}
                           onChange={(e) =>
                             setForm({
                               ...form,
                               ranges: {
                                 ...form.ranges,
-                                [stage]: { ...form.ranges[stage], max: e.target.value },
+                                [stage.name]: { ...form.ranges[stage.name], max: e.target.value },
                               },
                             })
                           }

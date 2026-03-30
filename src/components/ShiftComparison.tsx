@@ -3,7 +3,7 @@ import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip,
   ResponsiveContainer, Legend,
 } from "recharts";
-import { QCRecord, Product, STAGE_LABELS } from "@/types";
+import { QCRecord, Product } from "@/types";
 
 interface ShiftComparisonProps {
   records: QCRecord[];

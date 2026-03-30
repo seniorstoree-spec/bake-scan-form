@@ -14,6 +14,48 @@ export type Database = {
   }
   public: {
     Tables: {
+      product_stages: {
+        Row: {
+          created_at: string
+          id: string
+          max_weight: number
+          min_weight: number
+          product_id: string
+          stage_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          max_weight: number
+          min_weight: number
+          product_id: string
+          stage_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          max_weight?: number
+          min_weight?: number
+          product_id?: string
+          stage_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "product_stages_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_stages_stage_id_fkey"
+            columns: ["stage_id"]
+            isOneToOne: false
+            referencedRelation: "stages"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       products: {
         Row: {
           created_at: string
@@ -50,6 +92,30 @@ export type Database = {
           stage_final_max?: number | null
           stage_final_min?: number | null
           updated_at?: string
+        }
+        Relationships: []
+      }
+      stages: {
+        Row: {
+          created_at: string
+          id: string
+          label: string
+          name: string
+          sort_order: number
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          label: string
+          name: string
+          sort_order?: number
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          label?: string
+          name?: string
+          sort_order?: number
         }
         Relationships: []
       }
