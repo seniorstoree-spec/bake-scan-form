@@ -1,11 +1,19 @@
+import { useState } from "react";
 import { Product, ReportFilters } from "@/types";
 import { format } from "date-fns";
-import { ar } from "date-fns/locale";
-import { CalendarIcon } from "lucide-react";
+import { CalendarIcon, Check, ChevronsUpDown } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import { Label } from "@/components/ui/label";
+import {
+  Command,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+} from "@/components/ui/command";
 import {
   Popover, PopoverContent, PopoverTrigger,
 } from "@/components/ui/popover";
@@ -22,6 +30,7 @@ interface FilterBarProps {
 }
 
 export default function FilterBar({ filters, products, stageLabels, onFilterChange }: FilterBarProps) {
+  const [productOpen, setProductOpen] = useState(false);
   const selectedProduct = products.find((p) => p.id === filters.productId);
   const availableStages = selectedProduct ? getAvailableStages(selectedProduct, stageLabels) : [];
 
@@ -36,6 +45,51 @@ export default function FilterBar({ filters, products, stageLabels, onFilterChan
 
   return (
     <div className="grid grid-cols-2 gap-3 rounded-lg border border-border bg-card p-3">
+      {/* Search product - full width */}
+      <div className="col-span-2 space-y-1">
+        <Label className="text-xs text-muted-foreground">الصنف</Label>
+        <Popover open={productOpen} onOpenChange={setProductOpen}>
+          <PopoverTrigger asChild>
+            <Button
+              variant="outline"
+              role="combobox"
+              aria-expanded={productOpen}
+              className="w-full h-10 justify-between font-normal"
+            >
+              {selectedProduct ? selectedProduct.name : "ابحث عن صنف..."}
+              <ChevronsUpDown className="mr-2 h-4 w-4 shrink-0 opacity-50" />
+            </Button>
+          </PopoverTrigger>
+          <PopoverContent className="w-[--radix-popover-trigger-width] p-0" align="start">
+            <Command>
+              <CommandInput placeholder="اكتب اسم الصنف..." />
+              <CommandList>
+                <CommandEmpty>لا توجد نتائج</CommandEmpty>
+                <CommandGroup>
+                  <CommandItem
+                    value="all"
+                    onSelect={() => { update("productId", ""); setProductOpen(false); }}
+                  >
+                    <Check className={cn("ml-2 h-4 w-4", !filters.productId ? "opacity-100" : "opacity-0")} />
+                    الكل
+                  </CommandItem>
+                  {products.map((p) => (
+                    <CommandItem
+                      key={p.id}
+                      value={p.name}
+                      onSelect={() => { update("productId", p.id); setProductOpen(false); }}
+                    >
+                      <Check className={cn("ml-2 h-4 w-4", filters.productId === p.id ? "opacity-100" : "opacity-0")} />
+                      {p.name}
+                    </CommandItem>
+                  ))}
+                </CommandGroup>
+              </CommandList>
+            </Command>
+          </PopoverContent>
+        </Popover>
+      </div>
+
       <div className="space-y-1">
         <Label className="text-xs text-muted-foreground">من تاريخ</Label>
         <Popover>
@@ -84,21 +138,6 @@ export default function FilterBar({ filters, products, stageLabels, onFilterChan
         </Popover>
       </div>
       <div className="space-y-1">
-        <Label className="text-xs text-muted-foreground">الصنف</Label>
-        <Select
-          value={filters.productId || "all"}
-          onValueChange={(v) => update("productId", v === "all" ? "" : v)}
-        >
-          <SelectTrigger className="h-10"><SelectValue /></SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">الكل</SelectItem>
-            {products.map((p) => (
-              <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </div>
-      <div className="space-y-1">
         <Label className="text-xs text-muted-foreground">المرحلة</Label>
         <Select
           value={filters.stage || "all"}
@@ -114,7 +153,7 @@ export default function FilterBar({ filters, products, stageLabels, onFilterChan
           </SelectContent>
         </Select>
       </div>
-      <div className="col-span-2 space-y-1">
+      <div className="space-y-1">
         <Label className="text-xs text-muted-foreground">الشيفت</Label>
         <Select
           value={filters.shift || "all"}
