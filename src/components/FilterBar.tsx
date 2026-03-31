@@ -1,6 +1,14 @@
 import { Product, ReportFilters } from "@/types";
-import { Input } from "@/components/ui/input";
+import { format } from "date-fns";
+import { ar } from "date-fns/locale";
+import { CalendarIcon } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
+import { Calendar } from "@/components/ui/calendar";
 import { Label } from "@/components/ui/label";
+import {
+  Popover, PopoverContent, PopoverTrigger,
+} from "@/components/ui/popover";
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select";
@@ -23,25 +31,57 @@ export default function FilterBar({ filters, products, stageLabels, onFilterChan
     onFilterChange(next);
   };
 
+  const dateFrom = filters.dateFrom ? new Date(filters.dateFrom + "T00:00:00") : undefined;
+  const dateTo = filters.dateTo ? new Date(filters.dateTo + "T00:00:00") : undefined;
+
   return (
     <div className="grid grid-cols-2 gap-3 rounded-lg border border-border bg-card p-3">
       <div className="space-y-1">
         <Label className="text-xs text-muted-foreground">من تاريخ</Label>
-        <Input
-          type="date"
-          value={filters.dateFrom}
-          onChange={(e) => update("dateFrom", e.target.value)}
-          className="h-10"
-        />
+        <Popover>
+          <PopoverTrigger asChild>
+            <Button
+              variant="outline"
+              className={cn("w-full h-10 justify-start text-right font-normal", !dateFrom && "text-muted-foreground")}
+            >
+              <CalendarIcon className="ml-2 h-4 w-4" />
+              {dateFrom ? format(dateFrom, "dd/MM/yyyy") : "اختر تاريخ"}
+            </Button>
+          </PopoverTrigger>
+          <PopoverContent className="w-auto p-0" align="start">
+            <Calendar
+              mode="single"
+              selected={dateFrom}
+              onSelect={(d) => update("dateFrom", d ? format(d, "yyyy-MM-dd") : "")}
+              initialFocus
+              className="p-3 pointer-events-auto"
+            />
+          </PopoverContent>
+        </Popover>
       </div>
       <div className="space-y-1">
         <Label className="text-xs text-muted-foreground">إلى تاريخ</Label>
-        <Input
-          type="date"
-          value={filters.dateTo}
-          onChange={(e) => update("dateTo", e.target.value)}
-          className="h-10"
-        />
+        <Popover>
+          <PopoverTrigger asChild>
+            <Button
+              variant="outline"
+              className={cn("w-full h-10 justify-start text-right font-normal", !dateTo && "text-muted-foreground")}
+            >
+              <CalendarIcon className="ml-2 h-4 w-4" />
+              {dateTo ? format(dateTo, "dd/MM/yyyy") : "اختر تاريخ"}
+            </Button>
+          </PopoverTrigger>
+          <PopoverContent className="w-auto p-0" align="start">
+            <Calendar
+              mode="single"
+              selected={dateTo}
+              onSelect={(d) => update("dateTo", d ? format(d, "yyyy-MM-dd") : "")}
+              disabled={(d) => dateFrom ? d < dateFrom : false}
+              initialFocus
+              className="p-3 pointer-events-auto"
+            />
+          </PopoverContent>
+        </Popover>
       </div>
       <div className="space-y-1">
         <Label className="text-xs text-muted-foreground">الصنف</Label>
