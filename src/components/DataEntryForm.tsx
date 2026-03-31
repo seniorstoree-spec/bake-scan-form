@@ -165,22 +165,48 @@ export default function DataEntryForm({
         <div className="grid grid-cols-2 gap-3">
           <div className="space-y-1.5">
             <Label className="text-xs font-semibold text-muted-foreground">الصنف</Label>
-            <Select
-              value={newProduct}
-              onValueChange={(v) => {
-                setNewProduct(v);
-                setNewStage("");
-              }}
-            >
-              <SelectTrigger className="h-11">
-                <SelectValue placeholder="اختر" />
-              </SelectTrigger>
-              <SelectContent>
-                {products.map((p) => (
-                  <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            <Popover>
+              <PopoverTrigger asChild>
+                <Button
+                  variant="outline"
+                  role="combobox"
+                  className="w-full justify-between h-11 font-normal"
+                >
+                  {newProduct
+                    ? products.find((p) => p.id === newProduct)?.name
+                    : "ابحث عن صنف..."}
+                  <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent className="w-[--radix-popover-trigger-width] p-0" align="start">
+                <Command>
+                  <CommandInput placeholder="ابحث عن صنف..." />
+                  <CommandList>
+                    <CommandEmpty>لا توجد نتائج</CommandEmpty>
+                    <CommandGroup>
+                      {products.map((p) => (
+                        <CommandItem
+                          key={p.id}
+                          value={p.name}
+                          onSelect={() => {
+                            setNewProduct(p.id);
+                            setNewStage("");
+                          }}
+                        >
+                          <Check
+                            className={cn(
+                              "ml-2 h-4 w-4",
+                              newProduct === p.id ? "opacity-100" : "opacity-0"
+                            )}
+                          />
+                          {p.name}
+                        </CommandItem>
+                      ))}
+                    </CommandGroup>
+                  </CommandList>
+                </Command>
+              </PopoverContent>
+            </Popover>
           </div>
 
           <div className="space-y-1.5">
