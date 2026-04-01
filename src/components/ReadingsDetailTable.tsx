@@ -1,7 +1,8 @@
 import { QCRecord, Product } from "@/types";
 import { format, parseISO } from "date-fns";
 import { useState } from "react";
-import { ChevronDown, ChevronUp } from "lucide-react";
+import { ChevronDown, ChevronUp, ArrowUpDown } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
 interface ReadingsDetailTableProps {
   records: QCRecord[];
@@ -9,8 +10,44 @@ interface ReadingsDetailTableProps {
   stageLabels: Record<string, string>;
 }
 
+type SortKey = "date" | "average" | "outOfRange" | "product";
+type SortDir = "asc" | "desc";
+
 export default function ReadingsDetailTable({ records, products, stageLabels }: ReadingsDetailTableProps) {
   const [expandedId, setExpandedId] = useState<string | null>(null);
+  const [sortKey, setSortKey] = useState<SortKey>("date");
+  const [sortDir, setSortDir] = useState<SortDir>("desc");
+
+  const toggleSort = (key: SortKey) => {
+    if (sortKey === key) {
+      setSortDir((d) => (d === "asc" ? "desc" : "asc"));
+    } else {
+      setSortKey(key);
+      setSortDir("desc");
+    }
+  };
+
+  const sorted = [...records].sort((a, b) => {
+    let cmp = 0;
+    switch (sortKey) {
+      case "date":
+        cmp = new Date(a.submittedAt).getTime() - new Date(b.submittedAt).getTime();
+        break;
+      case "average":
+        cmp = (a.average || 0) - (b.average || 0);
+        break;
+      case "outOfRange":
+        cmp = (a.outOfRange || 0) - (b.outOfRange || 0);
+        break;
+      case "product": {
+        const nameA = products.find((p) => p.id === a.productId)?.name ?? "";
+        const nameB = products.find((p) => p.id === b.productId)?.name ?? "";
+        cmp = nameA.localeCompare(nameB, "ar");
+        break;
+      }
+    }
+    return sortDir === "asc" ? cmp : -cmp;
+  });
 
   if (records.length === 0) {
     return (
@@ -20,9 +57,34 @@ export default function ReadingsDetailTable({ records, products, stageLabels }: 
     );
   }
 
+  const sortButtons: { key: SortKey; label: string }[] = [
+    { key: "date", label: "التاريخ" },
+    { key: "product", label: "الصنف" },
+    { key: "average", label: "المتوسط" },
+    { key: "outOfRange", label: "الأخطاء" },
+  ];
+
   return (
     <div className="space-y-2">
-      {records.map((record) => {
+      {/* Sort bar */}
+      <div className="flex gap-1 overflow-x-auto pb-1">
+        {sortButtons.map((s) => (
+          <Button
+            key={s.key}
+            variant={sortKey === s.key ? "default" : "outline"}
+            size="sm"
+            onClick={() => toggleSort(s.key)}
+            className="h-7 text-[10px] shrink-0"
+          >
+            {s.label}
+            {sortKey === s.key && (
+              <ArrowUpDown className="h-3 w-3 mr-1" />
+            )}
+          </Button>
+        ))}
+      </div>
+
+      {sorted.map((record) => {
         const product = products.find((p) => p.id === record.productId);
         const isExpanded = expandedId === record.id;
         const range = product?.stages[record.stage];
@@ -42,9 +104,12 @@ export default function ReadingsDetailTable({ records, products, stageLabels }: 
                 </p>
               </div>
               <div className="flex items-center gap-2">
-                <span className={`text-xs font-bold ${record.outOfRange > 0 ? "text-destructive" : "text-success"}`}>
-                  {record.outOfRange > 0 ? `${record.outOfRange} خارج` : "مطابق"}
-                </span>
+                <div className="text-left">
+                  <span className="text-xs font-bold text-foreground">{record.average}جم</span>
+                  <span className={`block text-[10px] font-bold ${record.outOfRange > 0 ? "text-destructive" : "text-success"}`}>
+                    {record.outOfRange > 0 ? `${record.outOfRange} خارج` : "مطابق"}
+                  </span>
+                </div>
                 {isExpanded ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
               </div>
             </button>
