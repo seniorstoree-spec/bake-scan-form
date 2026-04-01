@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useMemo, useCallback } from "react";
 import { ClipboardList, BarChart3, PenLine, Package, FileText, Settings2 } from "lucide-react";
 import { useDrafts } from "@/hooks/useDrafts";
 import { useRecords } from "@/hooks/useRecords";
@@ -10,12 +10,21 @@ import ProductManagement from "@/components/ProductManagement";
 import ReportsView from "@/components/ReportsView";
 import StageManagement from "@/components/StageManagement";
 import { cn } from "@/lib/utils";
-import { useMemo } from "react";
+import { ReportFilters } from "@/types";
 
 type Tab = "entry" | "products" | "reports" | "dashboard" | "stages";
 
+const defaultFilters: ReportFilters = {
+  dateFrom: "",
+  dateTo: "",
+  productId: "",
+  stage: "",
+  shift: "",
+};
+
 const Index = () => {
   const [tab, setTab] = useState<Tab>("entry");
+  const [reportFilters, setReportFilters] = useState<ReportFilters>(defaultFilters);
   const { drafts, createDraft, updateReading, updateDraftMeta, deleteDraft } = useDrafts();
   const { records, submitDraft } = useRecords();
   const { products, addProduct, updateProduct, deleteProduct } = useProducts();
@@ -26,6 +35,13 @@ const Index = () => {
     stages.forEach((s) => { map[s.name] = s.label; });
     return map;
   }, [stages]);
+
+  const navigateToReports = useCallback((filters?: Partial<ReportFilters>) => {
+    if (filters) {
+      setReportFilters((prev) => ({ ...prev, ...filters }));
+    }
+    setTab("reports");
+  }, []);
 
   const tabs: { key: Tab; label: string; icon: React.ReactNode }[] = [
     { key: "entry", label: "إدخال", icon: <PenLine className="h-4 w-4" /> },
@@ -103,9 +119,20 @@ const Index = () => {
             onDelete={deleteStage}
           />
         ) : tab === "reports" ? (
-          <ReportsView records={records} products={products} stageLabels={stageLabels} />
+          <ReportsView
+            records={records}
+            products={products}
+            stageLabels={stageLabels}
+            filters={reportFilters}
+            onFilterChange={setReportFilters}
+          />
         ) : (
-          <Dashboard records={records} products={products} stageLabels={stageLabels} />
+          <Dashboard
+            records={records}
+            products={products}
+            stageLabels={stageLabels}
+            onNavigateToReports={navigateToReports}
+          />
         )}
       </main>
     </div>
