@@ -1,7 +1,8 @@
 import { useState, useMemo } from "react";
 import { QCRecord, Product, ReportFilters } from "@/types";
-import { format, parseISO } from "date-fns";
 import { useSavedReports } from "@/hooks/useSavedReports";
+import { RotateCcw } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import FilterBar from "./FilterBar";
 import ReadingsDetailTable from "./ReadingsDetailTable";
 import TimeWeightChart from "./TimeWeightChart";
@@ -9,13 +10,16 @@ import MultiDayChart from "./MultiDayChart";
 import ShiftComparison from "./ShiftComparison";
 import SavedReportsPanel from "./SavedReportsPanel";
 import WeeklyExport from "./WeeklyExport";
+import ErrorHeatmap from "./ErrorHeatmap";
 
-type ReportTab = "details" | "chart" | "compare" | "shifts";
+type ReportTab = "details" | "chart" | "compare" | "shifts" | "heatmap";
 
 interface ReportsViewProps {
   records: QCRecord[];
   products: Product[];
   stageLabels: Record<string, string>;
+  filters: ReportFilters;
+  onFilterChange: (filters: ReportFilters) => void;
 }
 
 const defaultFilters: ReportFilters = {
@@ -26,10 +30,11 @@ const defaultFilters: ReportFilters = {
   shift: "",
 };
 
-export default function ReportsView({ records, products, stageLabels }: ReportsViewProps) {
-  const [filters, setFilters] = useState<ReportFilters>(defaultFilters);
+export default function ReportsView({ records, products, stageLabels, filters, onFilterChange }: ReportsViewProps) {
   const [tab, setTab] = useState<ReportTab>("details");
   const { savedReports, saveReport, deleteReport } = useSavedReports();
+
+  const hasActiveFilters = filters.productId || filters.stage || filters.shift || filters.dateFrom || filters.dateTo;
 
   const filteredRecords = useMemo(() => {
     return records.filter((r) => {
@@ -60,6 +65,7 @@ export default function ReportsView({ records, products, stageLabels }: ReportsV
       min: Math.min(...allValues),
       max: Math.max(...allValues),
       outOfRange,
+      withinRange: totalReadings - outOfRange,
       errorPercent: Math.round((outOfRange / totalReadings) * 100 * 10) / 10,
     };
   }, [filteredRecords]);
@@ -69,29 +75,61 @@ export default function ReportsView({ records, products, stageLabels }: ReportsV
     { key: "chart", label: "الرسم البياني" },
     { key: "compare", label: "مقارنة الأيام" },
     { key: "shifts", label: "الشيفتات" },
+    { key: "heatmap", label: "خريطة حرارية" },
   ];
 
   return (
     <div className="space-y-4">
-      <FilterBar filters={filters} products={products} stageLabels={stageLabels} onFilterChange={setFilters} />
+      <div className="flex items-center justify-between">
+        <h2 className="text-sm font-bold text-muted-foreground">التقارير</h2>
+        {hasActiveFilters && (
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => onFilterChange(defaultFilters)}
+            className="h-8 text-xs text-muted-foreground hover:text-destructive"
+          >
+            <RotateCcw className="h-3.5 w-3.5 ml-1" />
+            مسح الفلاتر
+          </Button>
+        )}
+      </div>
+
+      <FilterBar filters={filters} products={products} stageLabels={stageLabels} onFilterChange={onFilterChange} />
 
       {summary && (
-        <div className="grid grid-cols-3 gap-2">
-          <div className="rounded-lg border border-border bg-card p-2.5 text-center">
-            <p className="text-[10px] text-muted-foreground font-semibold">المتوسط</p>
-            <p className="text-lg font-bold text-foreground">{summary.average}</p>
+        <div className="space-y-2">
+          <div className="grid grid-cols-3 gap-2">
+            <div className="rounded-lg border border-border bg-card p-2.5 text-center">
+              <p className="text-[10px] text-muted-foreground font-semibold">المتوسط</p>
+              <p className="text-lg font-bold text-foreground">{summary.average}</p>
+            </div>
+            <div className="rounded-lg border border-border bg-card p-2.5 text-center">
+              <p className="text-[10px] text-muted-foreground font-semibold">خارج الرنج</p>
+              <p className={`text-lg font-bold ${summary.outOfRange > 0 ? "text-destructive" : "text-success"}`}>
+                {summary.outOfRange}
+              </p>
+            </div>
+            <div className="rounded-lg border border-border bg-card p-2.5 text-center">
+              <p className="text-[10px] text-muted-foreground font-semibold">نسبة الخطأ</p>
+              <p className={`text-lg font-bold ${summary.errorPercent > 10 ? "text-destructive" : "text-foreground"}`}>
+                {summary.errorPercent}%
+              </p>
+            </div>
           </div>
-          <div className="rounded-lg border border-border bg-card p-2.5 text-center">
-            <p className="text-[10px] text-muted-foreground font-semibold">خارج الرنج</p>
-            <p className={`text-lg font-bold ${summary.outOfRange > 0 ? "text-destructive" : "text-success"}`}>
-              {summary.outOfRange}
-            </p>
-          </div>
-          <div className="rounded-lg border border-border bg-card p-2.5 text-center">
-            <p className="text-[10px] text-muted-foreground font-semibold">نسبة الخطأ</p>
-            <p className={`text-lg font-bold ${summary.errorPercent > 10 ? "text-destructive" : "text-foreground"}`}>
-              {summary.errorPercent}%
-            </p>
+          <div className="grid grid-cols-3 gap-2">
+            <div className="rounded-lg border border-border bg-card p-2.5 text-center">
+              <p className="text-[10px] text-muted-foreground font-semibold">إجمالي القراءات</p>
+              <p className="text-lg font-bold text-foreground">{summary.totalReadings}</p>
+            </div>
+            <div className="rounded-lg border border-border bg-card p-2.5 text-center">
+              <p className="text-[10px] text-muted-foreground font-semibold">ضمن الرنج</p>
+              <p className="text-lg font-bold text-success">{summary.withinRange}</p>
+            </div>
+            <div className="rounded-lg border border-border bg-card p-2.5 text-center">
+              <p className="text-[10px] text-muted-foreground font-semibold">عدد العمليات</p>
+              <p className="text-lg font-bold text-foreground">{summary.totalRecords}</p>
+            </div>
           </div>
         </div>
       )}
@@ -131,13 +169,17 @@ export default function ReportsView({ records, products, stageLabels }: ReportsV
         <ShiftComparison records={filteredRecords} products={products} />
       )}
 
+      {tab === "heatmap" && (
+        <ErrorHeatmap records={filteredRecords} products={products} />
+      )}
+
       <WeeklyExport records={filteredRecords} products={products} stageLabels={stageLabels} />
 
       <SavedReportsPanel
         savedReports={savedReports}
         currentFilters={filters}
         onSave={saveReport}
-        onLoad={setFilters}
+        onLoad={onFilterChange}
         onDelete={deleteReport}
       />
     </div>

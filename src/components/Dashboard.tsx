@@ -1,14 +1,17 @@
 import { useState, useMemo } from "react";
 import { QCRecord, Product, ReportFilters } from "@/types";
 import { AlertTriangle, CheckCircle2, ClipboardList, TrendingUp, Percent } from "lucide-react";
-import { isToday, parseISO } from "date-fns";
+import { isToday, parseISO, format } from "date-fns";
 import FilterBar from "./FilterBar";
 import TimeWeightChart from "./TimeWeightChart";
+import SmartInsights from "./SmartInsights";
+import ErrorHeatmap from "./ErrorHeatmap";
 
 interface DashboardProps {
   records: QCRecord[];
   products: Product[];
   stageLabels: Record<string, string>;
+  onNavigateToReports: (filters?: Partial<ReportFilters>) => void;
 }
 
 const defaultFilters: ReportFilters = {
@@ -19,7 +22,7 @@ const defaultFilters: ReportFilters = {
   shift: "",
 };
 
-export default function Dashboard({ records, products, stageLabels }: DashboardProps) {
+export default function Dashboard({ records, products, stageLabels, onNavigateToReports }: DashboardProps) {
   const [filters, setFilters] = useState<ReportFilters>(defaultFilters);
   const [showFilters, setShowFilters] = useState(false);
 
@@ -42,6 +45,8 @@ export default function Dashboard({ records, products, stageLabels }: DashboardP
 
   const hasActiveFilters = filters.productId || filters.stage || filters.shift || filters.dateFrom || filters.dateTo;
 
+  const todayStr = format(new Date(), "yyyy-MM-dd");
+
   const displayRecords = hasActiveFilters ? filteredRecords : records.filter((r) => {
     try {
       return isToday(parseISO(r.submittedAt));
@@ -51,17 +56,46 @@ export default function Dashboard({ records, products, stageLabels }: DashboardP
   });
 
   const totalReadings = displayRecords.reduce((sum, r) => sum + r.readings.length, 0);
-  const outOfRangeReadings = displayRecords.reduce((sum, r) => sum + r.outOfRange, 0);
+  const outOfRangeReadings = displayRecords.reduce((sum, r) => sum + (isNaN(r.outOfRange) ? 0 : r.outOfRange), 0);
   const withinRangeReadings = totalReadings - outOfRangeReadings;
   const errorPercent = totalReadings > 0 ? Math.round((outOfRangeReadings / totalReadings) * 100 * 10) / 10 : 0;
 
   const avgWeight = useMemo(() => {
-    const validAvgs = displayRecords.map((r) => r.average).filter((v) => !isNaN(v) && v != null);
-    if (validAvgs.length === 0) return 0;
-    return Math.round((validAvgs.reduce((a, b) => a + b, 0) / validAvgs.length) * 100) / 100;
+    const allValues = displayRecords.flatMap((r) => r.readings.map((rd) => rd.value)).filter((v) => !isNaN(v) && v != null);
+    if (allValues.length === 0) return 0;
+    return Math.round((allValues.reduce((a, b) => a + b, 0) / allValues.length) * 100) / 100;
   }, [displayRecords]);
 
   const alerts = displayRecords.filter((r) => r.outOfRange >= 3);
+
+  const handleCardClick = (type: string) => {
+    const base: Partial<ReportFilters> = hasActiveFilters
+      ? { ...filters }
+      : { dateFrom: todayStr, dateTo: todayStr };
+
+    switch (type) {
+      case "operations":
+        onNavigateToReports(base);
+        break;
+      case "out-of-range":
+        onNavigateToReports(base);
+        break;
+      case "error-percent":
+        onNavigateToReports(base);
+        break;
+      case "avg-weight":
+        onNavigateToReports(base);
+        break;
+      case "within-range":
+        onNavigateToReports(base);
+        break;
+      case "total-readings":
+        onNavigateToReports(base);
+        break;
+      default:
+        onNavigateToReports(base);
+    }
+  };
 
   return (
     <div className="space-y-5">
@@ -81,46 +115,67 @@ export default function Dashboard({ records, products, stageLabels }: DashboardP
         <FilterBar filters={filters} products={products} stageLabels={stageLabels} onFilterChange={setFilters} />
       )}
 
-      {/* KPI Cards */}
+      {/* KPI Cards - Clickable */}
       <div className="grid grid-cols-3 gap-2">
-        <div className="rounded-lg border border-border bg-card p-3 text-center">
+        <button
+          onClick={() => handleCardClick("operations")}
+          className="rounded-lg border border-border bg-card p-3 text-center transition-all hover:border-accent hover:shadow-md active:scale-95"
+        >
           <ClipboardList className="mx-auto h-5 w-5 text-accent" />
           <p className="mt-1 text-xl font-bold text-foreground">{displayRecords.length}</p>
           <p className="text-[10px] font-semibold tracking-wider text-muted-foreground">عمليات</p>
-        </div>
-        <div className="rounded-lg border border-border bg-card p-3 text-center">
+        </button>
+        <button
+          onClick={() => handleCardClick("out-of-range")}
+          className="rounded-lg border border-border bg-card p-3 text-center transition-all hover:border-accent hover:shadow-md active:scale-95"
+        >
           <AlertTriangle className={`mx-auto h-5 w-5 ${outOfRangeReadings > 0 ? "text-destructive" : "text-success"}`} />
           <p className={`mt-1 text-xl font-bold ${outOfRangeReadings > 0 ? "text-destructive" : "text-foreground"}`}>
             {outOfRangeReadings}
           </p>
           <p className="text-[10px] font-semibold tracking-wider text-muted-foreground">خارج الرنج</p>
-        </div>
-        <div className="rounded-lg border border-border bg-card p-3 text-center">
+        </button>
+        <button
+          onClick={() => handleCardClick("error-percent")}
+          className="rounded-lg border border-border bg-card p-3 text-center transition-all hover:border-accent hover:shadow-md active:scale-95"
+        >
           <Percent className={`mx-auto h-5 w-5 ${errorPercent > 10 ? "text-destructive" : "text-accent"}`} />
           <p className={`mt-1 text-xl font-bold ${errorPercent > 10 ? "text-destructive" : "text-foreground"}`}>
             {errorPercent}%
           </p>
           <p className="text-[10px] font-semibold tracking-wider text-muted-foreground">نسبة الخطأ</p>
-        </div>
+        </button>
       </div>
 
       <div className="grid grid-cols-3 gap-2">
-        <div className="rounded-lg border border-border bg-card p-3 text-center">
+        <button
+          onClick={() => handleCardClick("avg-weight")}
+          className="rounded-lg border border-border bg-card p-3 text-center transition-all hover:border-accent hover:shadow-md active:scale-95"
+        >
           <TrendingUp className="mx-auto h-5 w-5 text-accent" />
           <p className="mt-1 text-xl font-bold text-foreground">{avgWeight || "–"}</p>
           <p className="text-[10px] font-semibold tracking-wider text-muted-foreground">متوسط الوزن</p>
-        </div>
-        <div className="rounded-lg border border-border bg-card p-3 text-center">
+        </button>
+        <button
+          onClick={() => handleCardClick("within-range")}
+          className="rounded-lg border border-border bg-card p-3 text-center transition-all hover:border-accent hover:shadow-md active:scale-95"
+        >
           <CheckCircle2 className="mx-auto h-5 w-5 text-success" />
           <p className="mt-1 text-xl font-bold text-foreground">{withinRangeReadings}</p>
           <p className="text-[10px] font-semibold tracking-wider text-muted-foreground">ضمن الرنج</p>
-        </div>
-        <div className="rounded-lg border border-border bg-card p-3 text-center">
+        </button>
+        <button
+          onClick={() => handleCardClick("total-readings")}
+          className="rounded-lg border border-border bg-card p-3 text-center transition-all hover:border-accent hover:shadow-md active:scale-95"
+        >
           <ClipboardList className="mx-auto h-5 w-5 text-muted-foreground" />
           <p className="mt-1 text-xl font-bold text-foreground">{totalReadings}</p>
           <p className="text-[10px] font-semibold tracking-wider text-muted-foreground">إجمالي القراءات</p>
-        </div>
+        </button>
       </div>
+
+      {/* Smart Insights */}
+      <SmartInsights records={displayRecords} products={products} stageLabels={stageLabels} />
 
       {/* Chart */}
       {displayRecords.length > 0 && (
@@ -132,6 +187,11 @@ export default function Dashboard({ records, products, stageLabels }: DashboardP
         />
       )}
 
+      {/* Heatmap */}
+      {displayRecords.length > 0 && (
+        <ErrorHeatmap records={displayRecords} products={products} />
+      )}
+
       {/* Alerts */}
       {alerts.length > 0 && (
         <div className="space-y-2">
@@ -139,14 +199,18 @@ export default function Dashboard({ records, products, stageLabels }: DashboardP
           {alerts.map((r) => {
             const product = products.find((p) => p.id === r.productId);
             return (
-              <div key={r.id} className="rounded-lg border border-destructive/30 bg-destructive/5 p-3">
+              <button
+                key={r.id}
+                onClick={() => onNavigateToReports({ productId: r.productId, stage: r.stage })}
+                className="w-full rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-right transition-all hover:border-destructive/50 hover:shadow-md active:scale-[0.98]"
+              >
                 <p className="text-sm font-semibold text-foreground">
                   {product?.name} – {stageLabels[r.stage] ?? r.stage}
                 </p>
                 <p className="text-xs text-muted-foreground">
                   {r.outOfRange} خارج الرنج · المتوسط: {r.average}جم · {r.engineer}
                 </p>
-              </div>
+              </button>
             );
           })}
         </div>
@@ -164,8 +228,12 @@ export default function Dashboard({ records, products, stageLabels }: DashboardP
             {records.slice(0, 20).map((r) => {
               const product = products.find((p) => p.id === r.productId);
               return (
-                <div key={r.id} className="rounded-lg border border-border bg-card p-3 flex items-center justify-between">
-                  <div>
+                <button
+                  key={r.id}
+                  onClick={() => onNavigateToReports({ productId: r.productId, stage: r.stage })}
+                  className="w-full rounded-lg border border-border bg-card p-3 flex items-center justify-between transition-all hover:border-accent/50 hover:shadow-sm active:scale-[0.98]"
+                >
+                  <div className="text-right">
                     <p className="text-sm font-semibold text-foreground">{product?.name}</p>
                     <p className="text-xs text-muted-foreground">
                       {stageLabels[r.stage] ?? r.stage} · {r.shift} · {r.engineer}
@@ -177,7 +245,7 @@ export default function Dashboard({ records, products, stageLabels }: DashboardP
                       {r.outOfRange > 0 ? `${r.outOfRange} خارج` : "مطابق"}
                     </p>
                   </div>
-                </div>
+                </button>
               );
             })}
           </div>
