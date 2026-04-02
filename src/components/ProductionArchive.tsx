@@ -108,7 +108,7 @@ export default function ProductionArchive() {
 
         <div className="grid grid-cols-3 gap-2">
           {/* Shift filter */}
-          <Select value={selectedShift} onValueChange={setSelectedShift}>
+          <Select value={selectedShift || "all"} onValueChange={(v) => setSelectedShift(v === "all" ? "" : v)}>
             <SelectTrigger className="h-9 text-xs">
               <SelectValue placeholder="الوردية" />
             </SelectTrigger>
