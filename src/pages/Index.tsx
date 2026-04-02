@@ -9,6 +9,7 @@ import Dashboard from "@/components/Dashboard";
 import ProductManagement from "@/components/ProductManagement";
 import ReportsView from "@/components/ReportsView";
 import StageManagement from "@/components/StageManagement";
+import ProductionArchive from "@/components/ProductionArchive";
 import { cn } from "@/lib/utils";
 import { ReportFilters } from "@/types";
 
