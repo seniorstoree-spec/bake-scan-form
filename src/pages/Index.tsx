@@ -13,7 +13,7 @@ import ProductionArchive from "@/components/ProductionArchive";
 import { cn } from "@/lib/utils";
 import { ReportFilters } from "@/types";
 
-type Tab = "entry" | "products" | "reports" | "dashboard" | "stages";
+type Tab = "entry" | "products" | "reports" | "dashboard" | "stages" | "archive";
 
 const defaultFilters: ReportFilters = {
   dateFrom: "",
