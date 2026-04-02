@@ -128,6 +128,8 @@ const Index = () => {
             filters={reportFilters}
             onFilterChange={setReportFilters}
           />
+        ) : tab === "archive" ? (
+          <ProductionArchive />
         ) : (
           <Dashboard
             records={records}
