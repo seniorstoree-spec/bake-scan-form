@@ -29,8 +29,9 @@ export function useProducts() {
     loadProducts();
 
     // Realtime subscription
+    const channelName = `products-realtime-${crypto.randomUUID()}`;
     const channel = supabase
-      .channel("products-realtime")
+      .channel(channelName)
       .on(
         "postgres_changes",
         { event: "*", schema: "public", table: "products" },
