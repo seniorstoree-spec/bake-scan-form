@@ -63,7 +63,7 @@ export function useRecords() {
     const archiveProduct = products?.find((p) => p.id === draft.productId);
     if (archiveProduct) {
       const archiveDate = new Date(draft.date).toISOString().split("T")[0];
-      supabase.from("production_archive").insert({
+      supabase.from("production_archive").insert([{
         production_date: archiveDate,
         shift: draft.shift,
         product_name: archiveProduct.name,
