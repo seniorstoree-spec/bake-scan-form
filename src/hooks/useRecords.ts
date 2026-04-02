@@ -1,5 +1,6 @@
 import { useState, useCallback, useEffect } from "react";
 import { QCRecord, QCReadingEntry, Draft, Product } from "@/types";
+import { supabase } from "@/integrations/supabase/client";
 
 const STORAGE_KEY = "qc_records";
 
