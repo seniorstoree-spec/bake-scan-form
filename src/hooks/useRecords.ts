@@ -63,18 +63,18 @@ export function useRecords() {
     const archiveProduct = products?.find((p) => p.id === draft.productId);
     if (archiveProduct) {
       const archiveDate = new Date(draft.date).toISOString().split("T")[0];
-      supabase.from("production_archive").insert([{
+      supabase.from("production_archive").insert({
         production_date: archiveDate,
-        shift: draft.shift,
+        shift: draft.shift as string,
         product_name: archiveProduct.name,
         engineer: draft.engineer,
         stage: draft.stage,
-        readings: readings as unknown as Record<string, unknown>[],
+        readings: JSON.parse(JSON.stringify(readings)),
         average: record.average,
         min_value: record.min,
         max_value: record.max,
         out_of_range: record.outOfRange,
-      }).then(({ error }) => {
+      } as any).then(({ error }) => {
         if (error) console.error("Archive insert error:", error);
       });
     }
