@@ -62,11 +62,14 @@ export function useRecords() {
     // Auto-archive: save product to production_archive
     const archiveProduct = products?.find((p) => p.id === draft.productId);
     if (archiveProduct) {
+      const archiveDate = new Date(draft.date).toISOString().split("T")[0];
       supabase.from("production_archive").insert({
-        production_date: draft.date,
+        production_date: archiveDate,
         shift: draft.shift,
         product_name: archiveProduct.name,
-      }).then(() => {});
+      }).then(({ error }) => {
+        if (error) console.error("Archive insert error:", error);
+      });
     }
 
     return record;

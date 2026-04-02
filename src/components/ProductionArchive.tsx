@@ -1,8 +1,9 @@
 import { useState, useMemo } from "react";
 import { format } from "date-fns";
 import { ar } from "date-fns/locale";
-import { Archive, CalendarIcon, Search, Filter } from "lucide-react";
+import { Archive, CalendarIcon, Search } from "lucide-react";
 import { useProductionArchive } from "@/hooks/useProductionArchive";
+import { useProducts } from "@/hooks/useProducts";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -12,16 +13,17 @@ import { cn } from "@/lib/utils";
 
 export default function ProductionArchive() {
   const { entries, loading } = useProductionArchive();
+  const { products } = useProducts();
   const [dateFrom, setDateFrom] = useState<Date | undefined>();
   const [dateTo, setDateTo] = useState<Date | undefined>();
   const [selectedProduct, setSelectedProduct] = useState("");
   const [selectedShift, setSelectedShift] = useState("");
   const [productSearchOpen, setProductSearchOpen] = useState(false);
 
-  const uniqueProducts = useMemo(() => {
-    const names = new Set(entries.map((e) => e.product_name));
-    return Array.from(names).sort();
-  }, [entries]);
+  // Use all products from DB for the dropdown
+  const allProductNames = useMemo(() => {
+    return products.map((p) => p.name).sort();
+  }, [products]);
 
   const filteredEntries = useMemo(() => {
     return entries.filter((e) => {
@@ -58,7 +60,7 @@ export default function ProductionArchive() {
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <Archive className="h-4 w-4 text-accent" />
-          <h2 className="text-sm font-bold text-muted-foreground">أرشيف الإنتاج</h2>
+          <h2 className="text-sm font-bold text-muted-foreground">أرشيف تقارير الجودة</h2>
         </div>
         {hasFilters && (
           <Button variant="ghost" size="sm" onClick={clearFilters} className="h-8 text-xs text-muted-foreground hover:text-destructive">
@@ -91,7 +93,7 @@ export default function ProductionArchive() {
                   >
                     الكل
                   </CommandItem>
-                  {uniqueProducts.map((name) => (
+                  {allProductNames.map((name) => (
                     <CommandItem
                       key={name}
                       onSelect={() => { setSelectedProduct(name); setProductSearchOpen(false); }}
