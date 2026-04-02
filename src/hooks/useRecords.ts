@@ -67,6 +67,13 @@ export function useRecords() {
         production_date: archiveDate,
         shift: draft.shift,
         product_name: archiveProduct.name,
+        engineer: draft.engineer,
+        stage: draft.stage,
+        readings: readings as unknown as Record<string, unknown>[],
+        average: record.average,
+        min_value: record.min,
+        max_value: record.max,
+        out_of_range: record.outOfRange,
       }).then(({ error }) => {
         if (error) console.error("Archive insert error:", error);
       });
