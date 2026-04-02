@@ -58,28 +58,49 @@ export type Database = {
       }
       production_archive: {
         Row: {
+          average: number | null
           created_at: string
+          engineer: string | null
           id: string
+          max_value: number | null
+          min_value: number | null
           notes: string | null
+          out_of_range: number | null
           product_name: string
           production_date: string
+          readings: Json | null
           shift: string
+          stage: string | null
         }
         Insert: {
+          average?: number | null
           created_at?: string
+          engineer?: string | null
           id?: string
+          max_value?: number | null
+          min_value?: number | null
           notes?: string | null
+          out_of_range?: number | null
           product_name: string
           production_date: string
+          readings?: Json | null
           shift: string
+          stage?: string | null
         }
         Update: {
+          average?: number | null
           created_at?: string
+          engineer?: string | null
           id?: string
+          max_value?: number | null
+          min_value?: number | null
           notes?: string | null
+          out_of_range?: number | null
           product_name?: string
           production_date?: string
+          readings?: Json | null
           shift?: string
+          stage?: string | null
         }
         Relationships: []
       }

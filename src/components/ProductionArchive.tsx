@@ -1,9 +1,10 @@
 import { useState, useMemo } from "react";
 import { format } from "date-fns";
 import { ar } from "date-fns/locale";
-import { Archive, CalendarIcon, Search } from "lucide-react";
-import { useProductionArchive } from "@/hooks/useProductionArchive";
+import { Archive, CalendarIcon, Search, ChevronDown, ChevronUp, User, Layers, BarChart3 } from "lucide-react";
+import { useProductionArchive, ArchiveEntry } from "@/hooks/useProductionArchive";
 import { useProducts } from "@/hooks/useProducts";
+import { useStages } from "@/hooks/useStages";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -11,16 +12,87 @@ import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, Command
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
 
+function ArchiveItemDetail({ item, stageLabels }: { item: ArchiveEntry; stageLabels: Record<string, string> }) {
+  const stageLabel = item.stage ? (stageLabels[item.stage] || item.stage) : "—";
+
+  return (
+    <div className="px-3 py-2.5 bg-muted/40 border-t border-border space-y-2 text-xs">
+      <div className="grid grid-cols-2 gap-2">
+        <div className="flex items-center gap-1.5">
+          <User className="h-3 w-3 text-muted-foreground" />
+          <span className="text-muted-foreground">المهندس:</span>
+          <span className="font-semibold text-foreground">{item.engineer || "—"}</span>
+        </div>
+        <div className="flex items-center gap-1.5">
+          <Layers className="h-3 w-3 text-muted-foreground" />
+          <span className="text-muted-foreground">المرحلة:</span>
+          <span className="font-semibold text-foreground">{stageLabel}</span>
+        </div>
+      </div>
+
+      {/* Stats */}
+      {item.average != null && (
+        <div className="grid grid-cols-4 gap-1.5">
+          <div className="rounded bg-card border border-border p-1.5 text-center">
+            <p className="text-[9px] text-muted-foreground">المتوسط</p>
+            <p className="font-bold text-foreground">{item.average}</p>
+          </div>
+          <div className="rounded bg-card border border-border p-1.5 text-center">
+            <p className="text-[9px] text-muted-foreground">الأقل</p>
+            <p className="font-bold text-foreground">{item.min_value ?? "—"}</p>
+          </div>
+          <div className="rounded bg-card border border-border p-1.5 text-center">
+            <p className="text-[9px] text-muted-foreground">الأعلى</p>
+            <p className="font-bold text-foreground">{item.max_value ?? "—"}</p>
+          </div>
+          <div className="rounded bg-card border border-border p-1.5 text-center">
+            <p className="text-[9px] text-muted-foreground">خارج النطاق</p>
+            <p className={cn("font-bold", (item.out_of_range ?? 0) > 0 ? "text-destructive" : "text-foreground")}>
+              {item.out_of_range ?? 0}
+            </p>
+          </div>
+        </div>
+      )}
+
+      {/* Readings */}
+      {item.readings && item.readings.length > 0 && (
+        <div>
+          <p className="text-[10px] text-muted-foreground font-semibold mb-1">القراءات:</p>
+          <div className="grid grid-cols-4 gap-1">
+            {item.readings.map((r, i) => (
+              <div key={i} className="rounded bg-card border border-border px-1.5 py-1 text-center">
+                <span className="text-[10px] font-mono font-bold text-foreground">{r.value}</span>
+                {r.timestamp && (
+                  <p className="text-[8px] text-muted-foreground">
+                    {format(new Date(r.timestamp), "HH:mm")}
+                  </p>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
 export default function ProductionArchive() {
   const { entries, loading } = useProductionArchive();
   const { products } = useProducts();
+  const { stages } = useStages();
   const [dateFrom, setDateFrom] = useState<Date | undefined>();
   const [dateTo, setDateTo] = useState<Date | undefined>();
   const [selectedProduct, setSelectedProduct] = useState("");
   const [selectedShift, setSelectedShift] = useState("");
   const [productSearchOpen, setProductSearchOpen] = useState(false);
+  const [expandedId, setExpandedId] = useState<string | null>(null);
 
-  // Use all products from DB for the dropdown
+  const stageLabels = useMemo(() => {
+    const map: Record<string, string> = {};
+    stages.forEach((s) => { map[s.name] = s.label; });
+    return map;
+  }, [stages]);
+
   const allProductNames = useMemo(() => {
     return products.map((p) => p.name).sort();
   }, [products]);
@@ -44,7 +116,6 @@ export default function ProductionArchive() {
     setDateTo(undefined);
   };
 
-  // Group by date
   const grouped = useMemo(() => {
     const map = new Map<string, typeof filteredEntries>();
     filteredEntries.forEach((e) => {
@@ -71,7 +142,6 @@ export default function ProductionArchive() {
 
       {/* Filters */}
       <div className="space-y-2">
-        {/* Product search */}
         <Popover open={productSearchOpen} onOpenChange={setProductSearchOpen}>
           <PopoverTrigger asChild>
             <Button variant="outline" size="sm" className="w-full justify-between text-xs h-9">
@@ -87,20 +157,9 @@ export default function ProductionArchive() {
               <CommandList>
                 <CommandEmpty className="py-3 text-xs text-center text-muted-foreground">لا توجد نتائج</CommandEmpty>
                 <CommandGroup>
-                  <CommandItem
-                    onSelect={() => { setSelectedProduct(""); setProductSearchOpen(false); }}
-                    className="text-xs"
-                  >
-                    الكل
-                  </CommandItem>
+                  <CommandItem onSelect={() => { setSelectedProduct(""); setProductSearchOpen(false); }} className="text-xs">الكل</CommandItem>
                   {allProductNames.map((name) => (
-                    <CommandItem
-                      key={name}
-                      onSelect={() => { setSelectedProduct(name); setProductSearchOpen(false); }}
-                      className="text-xs"
-                    >
-                      {name}
-                    </CommandItem>
+                    <CommandItem key={name} onSelect={() => { setSelectedProduct(name); setProductSearchOpen(false); }} className="text-xs">{name}</CommandItem>
                   ))}
                 </CommandGroup>
               </CommandList>
@@ -109,11 +168,8 @@ export default function ProductionArchive() {
         </Popover>
 
         <div className="grid grid-cols-3 gap-2">
-          {/* Shift filter */}
           <Select value={selectedShift || "all"} onValueChange={(v) => setSelectedShift(v === "all" ? "" : v)}>
-            <SelectTrigger className="h-9 text-xs">
-              <SelectValue placeholder="الوردية" />
-            </SelectTrigger>
+            <SelectTrigger className="h-9 text-xs"><SelectValue placeholder="الوردية" /></SelectTrigger>
             <SelectContent>
               <SelectItem value="all" className="text-xs">الكل</SelectItem>
               <SelectItem value="صباحي" className="text-xs">صباحي</SelectItem>
@@ -121,7 +177,6 @@ export default function ProductionArchive() {
             </SelectContent>
           </Select>
 
-          {/* Date from */}
           <Popover>
             <PopoverTrigger asChild>
               <Button variant="outline" size="sm" className={cn("h-9 text-xs justify-start", !dateFrom && "text-muted-foreground")}>
@@ -134,7 +189,6 @@ export default function ProductionArchive() {
             </PopoverContent>
           </Popover>
 
-          {/* Date to */}
           <Popover>
             <PopoverTrigger asChild>
               <Button variant="outline" size="sm" className={cn("h-9 text-xs justify-start", !dateTo && "text-muted-foreground")}>
@@ -157,15 +211,11 @@ export default function ProductionArchive() {
         </div>
         <div className="rounded-lg border border-border bg-card p-2.5 text-center">
           <p className="text-[10px] text-muted-foreground font-semibold">أصناف مختلفة</p>
-          <p className="text-lg font-bold text-foreground">
-            {new Set(filteredEntries.map((e) => e.product_name)).size}
-          </p>
+          <p className="text-lg font-bold text-foreground">{new Set(filteredEntries.map((e) => e.product_name)).size}</p>
         </div>
         <div className="rounded-lg border border-border bg-card p-2.5 text-center">
           <p className="text-[10px] text-muted-foreground font-semibold">أيام الإنتاج</p>
-          <p className="text-lg font-bold text-foreground">
-            {new Set(filteredEntries.map((e) => e.production_date)).size}
-          </p>
+          <p className="text-lg font-bold text-foreground">{new Set(filteredEntries.map((e) => e.production_date)).size}</p>
         </div>
       </div>
 
@@ -189,20 +239,38 @@ export default function ProductionArchive() {
               </div>
               <div className="divide-y divide-border">
                 {items.map((item) => (
-                  <div key={item.id} className="px-3 py-2 flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      <span className={cn(
-                        "text-[10px] font-bold px-1.5 py-0.5 rounded",
-                        item.shift === "صباحي"
-                          ? "bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-400"
-                          : "bg-indigo-100 text-indigo-800 dark:bg-indigo-900/30 dark:text-indigo-400"
-                      )}>
-                        {item.shift}
-                      </span>
-                      <span className="text-xs font-semibold text-foreground">{item.product_name}</span>
-                    </div>
-                    {item.notes && (
-                      <span className="text-[10px] text-muted-foreground max-w-[120px] truncate">{item.notes}</span>
+                  <div key={item.id}>
+                    <button
+                      onClick={() => setExpandedId(expandedId === item.id ? null : item.id)}
+                      className="w-full px-3 py-2 flex items-center justify-between hover:bg-muted/30 transition-colors"
+                    >
+                      <div className="flex items-center gap-2">
+                        <span className={cn(
+                          "text-[10px] font-bold px-1.5 py-0.5 rounded",
+                          item.shift === "صباحي"
+                            ? "bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-400"
+                            : "bg-indigo-100 text-indigo-800 dark:bg-indigo-900/30 dark:text-indigo-400"
+                        )}>
+                          {item.shift}
+                        </span>
+                        <span className="text-xs font-semibold text-foreground">{item.product_name}</span>
+                        {item.stage && (
+                          <span className="text-[10px] text-muted-foreground">({stageLabels[item.stage] || item.stage})</span>
+                        )}
+                      </div>
+                      <div className="flex items-center gap-1.5">
+                        {item.engineer && (
+                          <span className="text-[10px] text-muted-foreground">{item.engineer}</span>
+                        )}
+                        {expandedId === item.id ? (
+                          <ChevronUp className="h-3.5 w-3.5 text-muted-foreground" />
+                        ) : (
+                          <ChevronDown className="h-3.5 w-3.5 text-muted-foreground" />
+                        )}
+                      </div>
+                    </button>
+                    {expandedId === item.id && (
+                      <ArchiveItemDetail item={item} stageLabels={stageLabels} />
                     )}
                   </div>
                 ))}

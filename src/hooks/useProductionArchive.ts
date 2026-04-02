@@ -1,12 +1,24 @@
 import { useState, useEffect, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 
+export interface ArchiveReading {
+  value: number;
+  timestamp: string;
+}
+
 export interface ArchiveEntry {
   id: string;
   production_date: string;
   shift: string;
   product_name: string;
   notes: string | null;
+  engineer: string | null;
+  stage: string | null;
+  readings: ArchiveReading[] | null;
+  average: number | null;
+  min_value: number | null;
+  max_value: number | null;
+  out_of_range: number | null;
   created_at: string;
 }
 
@@ -23,7 +35,10 @@ export function useProductionArchive() {
       .order("shift", { ascending: true });
 
     if (!error && data) {
-      setEntries(data);
+      setEntries(data.map((d: any) => ({
+        ...d,
+        readings: Array.isArray(d.readings) ? d.readings : null,
+      })));
     }
     setLoading(false);
   }, []);

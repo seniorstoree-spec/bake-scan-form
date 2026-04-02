@@ -65,9 +65,16 @@ export function useRecords() {
       const archiveDate = new Date(draft.date).toISOString().split("T")[0];
       supabase.from("production_archive").insert({
         production_date: archiveDate,
-        shift: draft.shift,
+        shift: draft.shift as string,
         product_name: archiveProduct.name,
-      }).then(({ error }) => {
+        engineer: draft.engineer,
+        stage: draft.stage,
+        readings: JSON.parse(JSON.stringify(readings)),
+        average: record.average,
+        min_value: record.min,
+        max_value: record.max,
+        out_of_range: record.outOfRange,
+      } as any).then(({ error }) => {
         if (error) console.error("Archive insert error:", error);
       });
     }
