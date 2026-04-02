@@ -1,5 +1,5 @@
 import { useState, useMemo, useCallback } from "react";
-import { ClipboardList, BarChart3, PenLine, Package, FileText, Settings2 } from "lucide-react";
+import { ClipboardList, BarChart3, PenLine, Package, FileText, Settings2, Archive } from "lucide-react";
 import { useDrafts } from "@/hooks/useDrafts";
 import { useRecords } from "@/hooks/useRecords";
 import { useProducts } from "@/hooks/useProducts";
@@ -9,10 +9,11 @@ import Dashboard from "@/components/Dashboard";
 import ProductManagement from "@/components/ProductManagement";
 import ReportsView from "@/components/ReportsView";
 import StageManagement from "@/components/StageManagement";
+import ProductionArchive from "@/components/ProductionArchive";
 import { cn } from "@/lib/utils";
 import { ReportFilters } from "@/types";
 
-type Tab = "entry" | "products" | "reports" | "dashboard" | "stages";
+type Tab = "entry" | "products" | "reports" | "dashboard" | "stages" | "archive";
 
 const defaultFilters: ReportFilters = {
   dateFrom: "",
@@ -48,6 +49,7 @@ const Index = () => {
     { key: "products", label: "الأصناف", icon: <Package className="h-4 w-4" /> },
     { key: "stages", label: "المراحل", icon: <Settings2 className="h-4 w-4" /> },
     { key: "reports", label: "التقارير", icon: <FileText className="h-4 w-4" /> },
+    { key: "archive", label: "الأرشيف", icon: <Archive className="h-4 w-4" /> },
     { key: "dashboard", label: "لوحة التحكم", icon: <BarChart3 className="h-4 w-4" /> },
   ];
 
@@ -126,6 +128,8 @@ const Index = () => {
             filters={reportFilters}
             onFilterChange={setReportFilters}
           />
+        ) : tab === "archive" ? (
+          <ProductionArchive />
         ) : (
           <Dashboard
             records={records}

@@ -1,5 +1,6 @@
 import { useState, useCallback, useEffect } from "react";
 import { QCRecord, QCReadingEntry, Draft, Product } from "@/types";
+import { supabase } from "@/integrations/supabase/client";
 
 const STORAGE_KEY = "qc_records";
 
@@ -57,6 +58,17 @@ export function useRecords() {
     };
 
     setRecords((prev) => [record, ...prev]);
+
+    // Auto-archive: save product to production_archive
+    const archiveProduct = products?.find((p) => p.id === draft.productId);
+    if (archiveProduct) {
+      supabase.from("production_archive").insert({
+        production_date: draft.date,
+        shift: draft.shift,
+        product_name: archiveProduct.name,
+      }).then(() => {});
+    }
+
     return record;
   }, []);
 

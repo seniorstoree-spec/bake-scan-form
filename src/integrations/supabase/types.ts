@@ -56,6 +56,33 @@ export type Database = {
           },
         ]
       }
+      production_archive: {
+        Row: {
+          created_at: string
+          id: string
+          notes: string | null
+          product_name: string
+          production_date: string
+          shift: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          notes?: string | null
+          product_name: string
+          production_date: string
+          shift: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          notes?: string | null
+          product_name?: string
+          production_date?: string
+          shift?: string
+        }
+        Relationships: []
+      }
       products: {
         Row: {
           created_at: string
