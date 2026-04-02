@@ -60,12 +60,12 @@ export function useRecords() {
     setRecords((prev) => [record, ...prev]);
 
     // Auto-archive: save product to production_archive
-    const product = products?.find((p) => p.id === draft.productId);
-    if (product) {
+    const archiveProduct = products?.find((p) => p.id === draft.productId);
+    if (archiveProduct) {
       supabase.from("production_archive").insert({
         production_date: draft.date,
         shift: draft.shift,
-        product_name: product.name,
+        product_name: archiveProduct.name,
       }).then(() => {});
     }
 
