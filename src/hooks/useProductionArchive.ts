@@ -35,7 +35,10 @@ export function useProductionArchive() {
       .order("shift", { ascending: true });
 
     if (!error && data) {
-      setEntries(data);
+      setEntries(data.map((d: any) => ({
+        ...d,
+        readings: Array.isArray(d.readings) ? d.readings : null,
+      })));
     }
     setLoading(false);
   }, []);
