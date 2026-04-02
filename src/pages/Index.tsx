@@ -49,6 +49,7 @@ const Index = () => {
     { key: "products", label: "الأصناف", icon: <Package className="h-4 w-4" /> },
     { key: "stages", label: "المراحل", icon: <Settings2 className="h-4 w-4" /> },
     { key: "reports", label: "التقارير", icon: <FileText className="h-4 w-4" /> },
+    { key: "archive", label: "الأرشيف", icon: <Archive className="h-4 w-4" /> },
     { key: "dashboard", label: "لوحة التحكم", icon: <BarChart3 className="h-4 w-4" /> },
   ];
 
