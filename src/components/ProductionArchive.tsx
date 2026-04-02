@@ -13,16 +13,17 @@ import { cn } from "@/lib/utils";
 
 export default function ProductionArchive() {
   const { entries, loading } = useProductionArchive();
+  const { products } = useProducts();
   const [dateFrom, setDateFrom] = useState<Date | undefined>();
   const [dateTo, setDateTo] = useState<Date | undefined>();
   const [selectedProduct, setSelectedProduct] = useState("");
   const [selectedShift, setSelectedShift] = useState("");
   const [productSearchOpen, setProductSearchOpen] = useState(false);
 
-  const uniqueProducts = useMemo(() => {
-    const names = new Set(entries.map((e) => e.product_name));
-    return Array.from(names).sort();
-  }, [entries]);
+  // Use all products from DB for the dropdown
+  const allProductNames = useMemo(() => {
+    return products.map((p) => p.name).sort();
+  }, [products]);
 
   const filteredEntries = useMemo(() => {
     return entries.filter((e) => {
