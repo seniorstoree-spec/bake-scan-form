@@ -93,7 +93,7 @@ export default function ProductionArchive() {
                   >
                     الكل
                   </CommandItem>
-                  {uniqueProducts.map((name) => (
+                  {allProductNames.map((name) => (
                     <CommandItem
                       key={name}
                       onSelect={() => { setSelectedProduct(name); setProductSearchOpen(false); }}
