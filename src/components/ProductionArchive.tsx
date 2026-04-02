@@ -60,7 +60,7 @@ export default function ProductionArchive() {
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <Archive className="h-4 w-4 text-accent" />
-          <h2 className="text-sm font-bold text-muted-foreground">أرشيف الإنتاج</h2>
+          <h2 className="text-sm font-bold text-muted-foreground">أرشيف تقارير الجودة</h2>
         </div>
         {hasFilters && (
           <Button variant="ghost" size="sm" onClick={clearFilters} className="h-8 text-xs text-muted-foreground hover:text-destructive">
