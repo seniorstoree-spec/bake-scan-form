@@ -33,8 +33,9 @@ export function useStages() {
   useEffect(() => {
     loadStages();
 
+    const channelName = `stages-realtime-${crypto.randomUUID()}`;
     const channel = supabase
-      .channel("stages-realtime")
+      .channel(channelName)
       .on(
         "postgres_changes",
         { event: "*", schema: "public", table: "stages" },
