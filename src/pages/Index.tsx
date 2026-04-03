@@ -1,9 +1,10 @@
 import { useState, useMemo, useCallback } from "react";
-import { ClipboardList, BarChart3, PenLine, Package, FileText, Settings2, Archive } from "lucide-react";
+import { ClipboardList, BarChart3, PenLine, Package, FileText, Settings2, Archive, LogOut } from "lucide-react";
 import { useDrafts } from "@/hooks/useDrafts";
 import { useRecords } from "@/hooks/useRecords";
 import { useProducts } from "@/hooks/useProducts";
 import { useStages } from "@/hooks/useStages";
+import { useAuth } from "@/hooks/useAuth";
 import DataEntryForm from "@/components/DataEntryForm";
 import Dashboard from "@/components/Dashboard";
 import ProductManagement from "@/components/ProductManagement";
