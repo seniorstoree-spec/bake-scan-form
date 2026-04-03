@@ -33,7 +33,6 @@ const Index = () => {
   const { records, submitDraft } = useRecords();
   const { products, addProduct, updateProduct, deleteProduct } = useProducts();
   const { stages, addStage, updateStage, deleteStage, getStageLabel } = useStages();
-  const { profile, role, signOut, isAdmin, isViewer } = useAuth();
 
   const stageLabels = useMemo(() => {
     const map: Record<string, string> = {};
