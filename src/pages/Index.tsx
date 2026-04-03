@@ -25,7 +25,9 @@ const defaultFilters: ReportFilters = {
 };
 
 const Index = () => {
-  const [tab, setTab] = useState<Tab>("entry");
+  const { profile, role, signOut, isAdmin, isViewer } = useAuth();
+  const defaultTab: Tab = isViewer ? "reports" : "entry";
+  const [tab, setTab] = useState<Tab>(defaultTab);
   const [reportFilters, setReportFilters] = useState<ReportFilters>(defaultFilters);
   const { drafts, createDraft, updateReading, updateDraftMeta, deleteDraft } = useDrafts();
   const { records, submitDraft } = useRecords();
