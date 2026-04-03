@@ -120,6 +120,16 @@ export default function ProductionArchive() {
     setDateTo(undefined);
   };
 
+  const handleDelete = async (id: string) => {
+    const { error } = await supabase.from("production_archive").delete().eq("id", id);
+    if (error) {
+      toast.error("فشل الحذف: " + error.message);
+    } else {
+      toast.success("تم حذف السجل بنجاح");
+      setExpandedId(null);
+    }
+  };
+
   const grouped = useMemo(() => {
     const map = new Map<string, typeof filteredEntries>();
     filteredEntries.forEach((e) => {
