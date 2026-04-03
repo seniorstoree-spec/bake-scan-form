@@ -83,6 +83,7 @@ export default function ProductionArchive() {
   const { entries, loading } = useProductionArchive();
   const { products } = useProducts();
   const { stages } = useStages();
+  const { isAdmin } = useAuth();
   const [dateFrom, setDateFrom] = useState<Date | undefined>();
   const [dateTo, setDateTo] = useState<Date | undefined>();
   const [selectedProduct, setSelectedProduct] = useState("");
