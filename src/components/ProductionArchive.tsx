@@ -1,10 +1,13 @@
 import { useState, useMemo } from "react";
 import { format } from "date-fns";
 import { ar } from "date-fns/locale";
-import { Archive, CalendarIcon, Search, ChevronDown, ChevronUp, User, Layers, BarChart3 } from "lucide-react";
+import { Archive, CalendarIcon, Search, ChevronDown, ChevronUp, User, Layers, Trash2 } from "lucide-react";
 import { useProductionArchive, ArchiveEntry } from "@/hooks/useProductionArchive";
 import { useProducts } from "@/hooks/useProducts";
 import { useStages } from "@/hooks/useStages";
+import { useAuth } from "@/hooks/useAuth";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
