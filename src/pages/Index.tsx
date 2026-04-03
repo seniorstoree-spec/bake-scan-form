@@ -31,6 +31,7 @@ const Index = () => {
   const { records, submitDraft } = useRecords();
   const { products, addProduct, updateProduct, deleteProduct } = useProducts();
   const { stages, addStage, updateStage, deleteStage, getStageLabel } = useStages();
+  const { profile, role, signOut, isAdmin, isViewer } = useAuth();
 
   const stageLabels = useMemo(() => {
     const map: Record<string, string> = {};
@@ -45,14 +46,16 @@ const Index = () => {
     setTab("reports");
   }, []);
 
-  const tabs: { key: Tab; label: string; icon: React.ReactNode }[] = [
-    { key: "entry", label: "إدخال", icon: <PenLine className="h-4 w-4" /> },
-    { key: "products", label: "الأصناف", icon: <Package className="h-4 w-4" /> },
-    { key: "stages", label: "المراحل", icon: <Settings2 className="h-4 w-4" /> },
+  const allTabs: { key: Tab; label: string; icon: React.ReactNode; roles?: string[] }[] = [
+    { key: "entry", label: "إدخال", icon: <PenLine className="h-4 w-4" />, roles: ["admin", "engineer"] },
+    { key: "products", label: "الأصناف", icon: <Package className="h-4 w-4" />, roles: ["admin"] },
+    { key: "stages", label: "المراحل", icon: <Settings2 className="h-4 w-4" />, roles: ["admin"] },
     { key: "reports", label: "التقارير", icon: <FileText className="h-4 w-4" /> },
     { key: "archive", label: "أرشيف الجودة", icon: <Archive className="h-4 w-4" /> },
     { key: "dashboard", label: "لوحة التحكم", icon: <BarChart3 className="h-4 w-4" /> },
   ];
+
+  const tabs = allTabs.filter((t) => !t.roles || (role && t.roles.includes(role)));
 
   return (
     <div className="min-h-screen bg-background">
