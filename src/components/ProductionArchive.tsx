@@ -284,7 +284,22 @@ export default function ProductionArchive() {
                       </div>
                     </button>
                     {expandedId === item.id && (
-                      <ArchiveItemDetail item={item} stageLabels={stageLabels} />
+                      <div>
+                        <ArchiveItemDetail item={item} stageLabels={stageLabels} />
+                        {isAdmin && (
+                          <div className="px-3 py-2 bg-muted/40 border-t border-border">
+                            <Button
+                              variant="destructive"
+                              size="sm"
+                              className="w-full gap-1.5 text-xs h-8"
+                              onClick={() => handleDelete(item.id)}
+                            >
+                              <Trash2 className="h-3 w-3" />
+                              حذف السجل
+                            </Button>
+                          </div>
+                        )}
+                      </div>
                     )}
                   </div>
                 ))}
