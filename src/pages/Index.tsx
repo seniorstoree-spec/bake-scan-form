@@ -1,9 +1,10 @@
 import { useState, useMemo, useCallback } from "react";
-import { ClipboardList, BarChart3, PenLine, Package, FileText, Settings2, Archive } from "lucide-react";
+import { ClipboardList, BarChart3, PenLine, Package, FileText, Settings2, Archive, LogOut } from "lucide-react";
 import { useDrafts } from "@/hooks/useDrafts";
 import { useRecords } from "@/hooks/useRecords";
 import { useProducts } from "@/hooks/useProducts";
 import { useStages } from "@/hooks/useStages";
+import { useAuth } from "@/hooks/useAuth";
 import DataEntryForm from "@/components/DataEntryForm";
 import Dashboard from "@/components/Dashboard";
 import ProductManagement from "@/components/ProductManagement";
@@ -24,7 +25,9 @@ const defaultFilters: ReportFilters = {
 };
 
 const Index = () => {
-  const [tab, setTab] = useState<Tab>("entry");
+  const { profile, role, signOut, isAdmin, isViewer } = useAuth();
+  const defaultTab: Tab = isViewer ? "reports" : "entry";
+  const [tab, setTab] = useState<Tab>(defaultTab);
   const [reportFilters, setReportFilters] = useState<ReportFilters>(defaultFilters);
   const { drafts, createDraft, updateReading, updateDraftMeta, deleteDraft } = useDrafts();
   const { records, submitDraft } = useRecords();
@@ -44,14 +47,16 @@ const Index = () => {
     setTab("reports");
   }, []);
 
-  const tabs: { key: Tab; label: string; icon: React.ReactNode }[] = [
-    { key: "entry", label: "إدخال", icon: <PenLine className="h-4 w-4" /> },
-    { key: "products", label: "الأصناف", icon: <Package className="h-4 w-4" /> },
-    { key: "stages", label: "المراحل", icon: <Settings2 className="h-4 w-4" /> },
+  const allTabs: { key: Tab; label: string; icon: React.ReactNode; roles?: string[] }[] = [
+    { key: "entry", label: "إدخال", icon: <PenLine className="h-4 w-4" />, roles: ["admin", "engineer"] },
+    { key: "products", label: "الأصناف", icon: <Package className="h-4 w-4" />, roles: ["admin"] },
+    { key: "stages", label: "المراحل", icon: <Settings2 className="h-4 w-4" />, roles: ["admin"] },
     { key: "reports", label: "التقارير", icon: <FileText className="h-4 w-4" /> },
     { key: "archive", label: "أرشيف الجودة", icon: <Archive className="h-4 w-4" /> },
     { key: "dashboard", label: "لوحة التحكم", icon: <BarChart3 className="h-4 w-4" /> },
   ];
+
+  const tabs = allTabs.filter((t) => !t.roles || (role && t.roles.includes(role)));
 
   return (
     <div className="min-h-screen bg-background">
@@ -62,11 +67,17 @@ const Index = () => {
           <h1 className="text-base font-bold tracking-tight text-primary-foreground">
             نظام جودة الإنتاج
           </h1>
+          {profile?.full_name && (
+            <span className="text-[10px] text-primary-foreground/70">{profile.full_name}</span>
+          )}
           {drafts.length > 0 && (
-            <span className="mr-auto rounded-full bg-accent px-2 py-0.5 text-[10px] font-bold text-accent-foreground">
+            <span className="rounded-full bg-accent px-2 py-0.5 text-[10px] font-bold text-accent-foreground">
               {drafts.length} مسودة
             </span>
           )}
+          <button onClick={signOut} className="mr-auto text-primary-foreground/70 hover:text-primary-foreground">
+            <LogOut className="h-4 w-4" />
+          </button>
         </div>
       </header>
 

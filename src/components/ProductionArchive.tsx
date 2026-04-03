@@ -1,10 +1,13 @@
 import { useState, useMemo } from "react";
 import { format } from "date-fns";
 import { ar } from "date-fns/locale";
-import { Archive, CalendarIcon, Search, ChevronDown, ChevronUp, User, Layers, BarChart3 } from "lucide-react";
+import { Archive, CalendarIcon, Search, ChevronDown, ChevronUp, User, Layers, Trash2 } from "lucide-react";
 import { useProductionArchive, ArchiveEntry } from "@/hooks/useProductionArchive";
 import { useProducts } from "@/hooks/useProducts";
 import { useStages } from "@/hooks/useStages";
+import { useAuth } from "@/hooks/useAuth";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -80,6 +83,7 @@ export default function ProductionArchive() {
   const { entries, loading } = useProductionArchive();
   const { products } = useProducts();
   const { stages } = useStages();
+  const { isAdmin } = useAuth();
   const [dateFrom, setDateFrom] = useState<Date | undefined>();
   const [dateTo, setDateTo] = useState<Date | undefined>();
   const [selectedProduct, setSelectedProduct] = useState("");
@@ -114,6 +118,16 @@ export default function ProductionArchive() {
     setSelectedShift("");
     setDateFrom(undefined);
     setDateTo(undefined);
+  };
+
+  const handleDelete = async (id: string) => {
+    const { error } = await supabase.from("production_archive").delete().eq("id", id);
+    if (error) {
+      toast.error("فشل الحذف: " + error.message);
+    } else {
+      toast.success("تم حذف السجل بنجاح");
+      setExpandedId(null);
+    }
   };
 
   const grouped = useMemo(() => {
@@ -270,7 +284,22 @@ export default function ProductionArchive() {
                       </div>
                     </button>
                     {expandedId === item.id && (
-                      <ArchiveItemDetail item={item} stageLabels={stageLabels} />
+                      <div>
+                        <ArchiveItemDetail item={item} stageLabels={stageLabels} />
+                        {isAdmin && (
+                          <div className="px-3 py-2 bg-muted/40 border-t border-border">
+                            <Button
+                              variant="destructive"
+                              size="sm"
+                              className="w-full gap-1.5 text-xs h-8"
+                              onClick={() => handleDelete(item.id)}
+                            >
+                              <Trash2 className="h-3 w-3" />
+                              حذف السجل
+                            </Button>
+                          </div>
+                        )}
+                      </div>
                     )}
                   </div>
                 ))}
