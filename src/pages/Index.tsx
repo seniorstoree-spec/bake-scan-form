@@ -66,11 +66,17 @@ const Index = () => {
           <h1 className="text-base font-bold tracking-tight text-primary-foreground">
             نظام جودة الإنتاج
           </h1>
+          {profile?.full_name && (
+            <span className="text-[10px] text-primary-foreground/70">{profile.full_name}</span>
+          )}
           {drafts.length > 0 && (
-            <span className="mr-auto rounded-full bg-accent px-2 py-0.5 text-[10px] font-bold text-accent-foreground">
+            <span className="rounded-full bg-accent px-2 py-0.5 text-[10px] font-bold text-accent-foreground">
               {drafts.length} مسودة
             </span>
           )}
+          <button onClick={signOut} className="mr-auto text-primary-foreground/70 hover:text-primary-foreground">
+            <LogOut className="h-4 w-4" />
+          </button>
         </div>
       </header>
 
