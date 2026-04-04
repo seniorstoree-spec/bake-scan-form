@@ -37,8 +37,13 @@ export function useAuth() {
       async (_event, session) => {
         if (session?.user) {
           setState((prev) => ({ ...prev, user: session.user, session, loading: true }));
-          const { role, profile } = await fetchRoleAndProfile(session.user.id);
-          setState({ user: session.user, session, role, profile, loading: false });
+          try {
+            const { role, profile } = await fetchRoleAndProfile(session.user.id);
+            setState({ user: session.user, session, role, profile, loading: false });
+          } catch (e) {
+            console.error("Failed to fetch role/profile:", e);
+            setState({ user: session.user, session, role: null, profile: null, loading: false });
+          }
         } else {
           setState({ user: null, session: null, role: null, profile: null, loading: false });
         }
@@ -47,8 +52,13 @@ export function useAuth() {
 
     supabase.auth.getSession().then(async ({ data: { session } }) => {
       if (session?.user) {
-        const { role, profile } = await fetchRoleAndProfile(session.user.id);
-        setState({ user: session.user, session, role, profile, loading: false });
+        try {
+          const { role, profile } = await fetchRoleAndProfile(session.user.id);
+          setState({ user: session.user, session, role, profile, loading: false });
+        } catch (e) {
+          console.error("Failed to fetch role/profile:", e);
+          setState({ user: session.user, session, role: null, profile: null, loading: false });
+        }
       } else {
         setState({ user: null, session: null, role: null, profile: null, loading: false });
       }
