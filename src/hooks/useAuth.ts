@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import type { User, Session } from "@supabase/supabase-js";
 
@@ -20,12 +20,18 @@ export function useAuth() {
     profile: null,
     loading: true,
   });
+  const [authReady, setAuthReady] = useState(false);
+  const authReadyRef = useRef(false);
+  const requestIdRef = useRef(0);
 
   const fetchRoleAndProfile = useCallback(async (userId: string) => {
     const [roleRes, profileRes] = await Promise.all([
-      supabase.from("user_roles").select("role").eq("user_id", userId).limit(1).single(),
-      supabase.from("profiles").select("full_name").eq("id", userId).single(),
+      supabase.from("user_roles").select("role").eq("user_id", userId).limit(1).maybeSingle(),
+      supabase.from("profiles").select("full_name").eq("id", userId).maybeSingle(),
     ]);
+
+    if (roleRes.error) throw roleRes.error;
+    if (profileRes.error) throw profileRes.error;
 
     const role = (roleRes.data?.role as AppRole) || null;
     const profile = profileRes.data ? { full_name: profileRes.data.full_name || "" } : null;
@@ -33,39 +39,85 @@ export function useAuth() {
   }, []);
 
   useEffect(() => {
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(
-      async (_event, session) => {
-        if (session?.user) {
-          setState((prev) => ({ ...prev, user: session.user, session, loading: true }));
-          try {
-            const { role, profile } = await fetchRoleAndProfile(session.user.id);
-            setState({ user: session.user, session, role, profile, loading: false });
-          } catch (e) {
-            console.error("Failed to fetch role/profile:", e);
-            setState({ user: session.user, session, role: null, profile: null, loading: false });
-          }
-        } else {
-          setState({ user: null, session: null, role: null, profile: null, loading: false });
-        }
-      }
-    );
+    let isMounted = true;
 
-    supabase.auth.getSession().then(async ({ data: { session } }) => {
-      if (session?.user) {
-        try {
-          const { role, profile } = await fetchRoleAndProfile(session.user.id);
-          setState({ user: session.user, session, role, profile, loading: false });
-        } catch (e) {
-          console.error("Failed to fetch role/profile:", e);
-          setState({ user: session.user, session, role: null, profile: null, loading: false });
-        }
-      } else {
-        setState({ user: null, session: null, role: null, profile: null, loading: false });
-      }
+    const syncSession = (session: Session | null) => {
+      if (!isMounted) return;
+
+      requestIdRef.current += 1;
+      setState((prev) => ({
+        user: session?.user ?? null,
+        session,
+        role: session?.user ? prev.role : null,
+        profile: session?.user ? prev.profile : null,
+        loading: !authReadyRef.current || !!session?.user,
+      }));
+    };
+
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      syncSession(session);
     });
 
-    return () => subscription.unsubscribe();
-  }, [fetchRoleAndProfile]);
+    void supabase.auth
+      .getSession()
+      .then(({ data: { session } }) => {
+        if (!isMounted) return;
+        authReadyRef.current = true;
+        setAuthReady(true);
+        syncSession(session);
+      })
+      .catch((error) => {
+        console.error("Failed to restore session:", error);
+        if (!isMounted) return;
+        authReadyRef.current = true;
+        setAuthReady(true);
+        requestIdRef.current += 1;
+        setState({ user: null, session: null, role: null, profile: null, loading: false });
+      });
+
+    return () => {
+      isMounted = false;
+      subscription.unsubscribe();
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!authReady) return;
+
+    const currentRequestId = ++requestIdRef.current;
+    const currentUser = state.user;
+    const currentSession = state.session;
+
+    if (!currentUser || !currentSession) {
+      setState({ user: null, session: null, role: null, profile: null, loading: false });
+      return;
+    }
+
+    setState((prev) => ({ ...prev, loading: true }));
+
+    void fetchRoleAndProfile(currentUser.id)
+      .then(({ role, profile }) => {
+        if (requestIdRef.current !== currentRequestId) return;
+        setState({
+          user: currentUser,
+          session: currentSession,
+          role,
+          profile,
+          loading: false,
+        });
+      })
+      .catch((error) => {
+        if (requestIdRef.current !== currentRequestId) return;
+        console.error("Failed to fetch role/profile:", error);
+        setState({
+          user: currentUser,
+          session: currentSession,
+          role: null,
+          profile: null,
+          loading: false,
+        });
+      });
+  }, [authReady, fetchRoleAndProfile, state.session?.access_token, state.user?.id]);
 
   const signIn = async (email: string, password: string) => {
     const { error } = await supabase.auth.signInWithPassword({ email, password });
