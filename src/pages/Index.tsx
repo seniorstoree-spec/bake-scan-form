@@ -1,5 +1,5 @@
 import { useState, useMemo, useCallback } from "react";
-import { ClipboardList, BarChart3, PenLine, Package, FileText, Settings2, Archive, LogOut } from "lucide-react";
+import { ClipboardList, BarChart3, PenLine, Package, FileText, Settings2, Archive, LogOut, Users } from "lucide-react";
 import { useDrafts } from "@/hooks/useDrafts";
 import { useRecords } from "@/hooks/useRecords";
 import { useProducts } from "@/hooks/useProducts";
@@ -11,10 +11,11 @@ import ProductManagement from "@/components/ProductManagement";
 import ReportsView from "@/components/ReportsView";
 import StageManagement from "@/components/StageManagement";
 import ProductionArchive from "@/components/ProductionArchive";
+import UserManagement from "@/components/UserManagement";
 import { cn } from "@/lib/utils";
 import { ReportFilters } from "@/types";
 
-type Tab = "entry" | "products" | "reports" | "dashboard" | "stages" | "archive";
+type Tab = "entry" | "products" | "reports" | "dashboard" | "stages" | "archive" | "users";
 
 const defaultFilters: ReportFilters = {
   dateFrom: "",
@@ -54,6 +55,7 @@ const Index = () => {
     { key: "reports", label: "التقارير", icon: <FileText className="h-4 w-4" /> },
     { key: "archive", label: "أرشيف الجودة", icon: <Archive className="h-4 w-4" /> },
     { key: "dashboard", label: "لوحة التحكم", icon: <BarChart3 className="h-4 w-4" /> },
+    { key: "users", label: "المستخدمون", icon: <Users className="h-4 w-4" />, roles: ["admin"] },
   ];
 
   const tabs = allTabs.filter((t) => !t.roles || (role && t.roles.includes(role)));
@@ -141,6 +143,8 @@ const Index = () => {
           />
         ) : tab === "archive" ? (
           <ProductionArchive />
+        ) : tab === "users" ? (
+          <UserManagement />
         ) : (
           <Dashboard
             records={records}
