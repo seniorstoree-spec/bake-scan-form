@@ -11,6 +11,7 @@ import ProductManagement from "@/components/ProductManagement";
 import ReportsView from "@/components/ReportsView";
 import StageManagement from "@/components/StageManagement";
 import ProductionArchive from "@/components/ProductionArchive";
+import UserManagement from "@/components/UserManagement";
 import { cn } from "@/lib/utils";
 import { ReportFilters } from "@/types";
 
