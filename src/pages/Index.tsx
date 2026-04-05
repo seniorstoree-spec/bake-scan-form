@@ -54,6 +54,7 @@ const Index = () => {
     { key: "reports", label: "التقارير", icon: <FileText className="h-4 w-4" /> },
     { key: "archive", label: "أرشيف الجودة", icon: <Archive className="h-4 w-4" /> },
     { key: "dashboard", label: "لوحة التحكم", icon: <BarChart3 className="h-4 w-4" /> },
+    { key: "users", label: "المستخدمون", icon: <Users className="h-4 w-4" />, roles: ["admin"] },
   ];
 
   const tabs = allTabs.filter((t) => !t.roles || (role && t.roles.includes(role)));
