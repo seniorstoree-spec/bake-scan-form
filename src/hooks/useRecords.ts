@@ -1,28 +1,82 @@
 import { useState, useCallback, useEffect } from "react";
-import { QCRecord, QCReadingEntry, Draft, Product } from "@/types";
+import { QCRecord, QCReadingEntry, Draft, Product, ShiftType } from "@/types";
 import { supabase } from "@/integrations/supabase/client";
 
-const STORAGE_KEY = "qc_records";
-
-function loadRecords(): QCRecord[] {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    return raw ? JSON.parse(raw) : [];
-  } catch {
-    return [];
-  }
-}
-
-function saveRecords(records: QCRecord[]) {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
-}
-
 export function useRecords() {
-  const [records, setRecords] = useState<QCRecord[]>(loadRecords);
+  const [records, setRecords] = useState<QCRecord[]>([]);
+  const [loading, setLoading] = useState(true);
 
+  // Load records from production_archive
   useEffect(() => {
-    saveRecords(records);
-  }, [records]);
+    let cancelled = false;
+
+    async function fetchRecords() {
+      const { data, error } = await supabase
+        .from("production_archive")
+        .select("*")
+        .order("created_at", { ascending: false });
+
+      if (cancelled) return;
+
+      if (error) {
+        console.error("Error loading records:", error);
+        setLoading(false);
+        return;
+      }
+
+      // Fetch all products to map product_name → product id
+      const { data: products } = await supabase.from("products").select("id, name");
+      if (cancelled) return;
+
+      const productMap = new Map<string, string>();
+      products?.forEach((p) => productMap.set(p.name, p.id));
+
+      const mapped: QCRecord[] = (data || []).map((row) => {
+        const rawReadings = Array.isArray(row.readings) ? row.readings : [];
+        const readings: QCReadingEntry[] = rawReadings.map((r: any) => ({
+          value: Number(r.value),
+          timestamp: String(r.timestamp),
+        }));
+
+        return {
+          id: row.id,
+          productId: productMap.get(row.product_name) || row.product_name,
+          stage: row.stage || "",
+          date: row.production_date,
+          shift: (row.shift as ShiftType) || "صباحي",
+          engineer: row.engineer || "",
+          readings,
+          average: row.average ?? 0,
+          min: row.min_value ?? 0,
+          max: row.max_value ?? 0,
+          outOfRange: row.out_of_range ?? 0,
+          submittedAt: row.created_at,
+        };
+      });
+
+      setRecords(mapped);
+      setLoading(false);
+    }
+
+    fetchRecords();
+
+    // Realtime subscription
+    const channel = supabase
+      .channel("records-realtime")
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "production_archive" },
+        () => {
+          fetchRecords();
+        }
+      )
+      .subscribe();
+
+    return () => {
+      cancelled = true;
+      supabase.removeChannel(channel);
+    };
+  }, []);
 
   const submitDraft = useCallback((draft: Draft, products?: Product[]): QCRecord | null => {
     const filledEntries = draft.readings.filter(
@@ -57,9 +111,7 @@ export function useRecords() {
       submittedAt: new Date().toISOString(),
     };
 
-    setRecords((prev) => [record, ...prev]);
-
-    // Auto-archive: save product to production_archive
+    // Save to production_archive (realtime will update records list)
     const archiveProduct = products?.find((p) => p.id === draft.productId);
     if (archiveProduct) {
       const archiveDate = new Date(draft.date).toISOString().split("T")[0];
@@ -82,5 +134,5 @@ export function useRecords() {
     return record;
   }, []);
 
-  return { records, submitDraft };
+  return { records, submitDraft, loading };
 }
