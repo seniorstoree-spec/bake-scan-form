@@ -1,5 +1,5 @@
 import { useState, useMemo, useCallback } from "react";
-import { ClipboardList, BarChart3, PenLine, Package, FileText, Settings2, Archive, LogOut } from "lucide-react";
+import { ClipboardList, BarChart3, PenLine, Package, FileText, Settings2, Archive, LogOut, Users } from "lucide-react";
 import { useDrafts } from "@/hooks/useDrafts";
 import { useRecords } from "@/hooks/useRecords";
 import { useProducts } from "@/hooks/useProducts";
