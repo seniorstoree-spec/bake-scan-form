@@ -143,6 +143,8 @@ const Index = () => {
           />
         ) : tab === "archive" ? (
           <ProductionArchive />
+        ) : tab === "users" ? (
+          <UserManagement />
         ) : (
           <Dashboard
             records={records}
