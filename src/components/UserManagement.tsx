@@ -67,11 +67,11 @@ export default function UserManagement() {
 
   useEffect(() => { fetchData(); }, [fetchData]);
 
-  const handleRoleChange = async (memberId: string, newRole: string) => {
+  const handleRoleChange = async (memberId: string, newRoleValue: string) => {
     try {
       const { error } = await supabase
         .from("team_members")
-        .update({ role: newRole })
+        .update({ role: newRoleValue as any })
         .eq("id", memberId);
       if (error) throw error;
       toast.success(`تم تغيير الدور إلى ${roleLabelMap[newRole] || newRole}`);
