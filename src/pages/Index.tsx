@@ -1,10 +1,11 @@
-import { useState, useMemo, useCallback } from "react";
-import { ClipboardList, BarChart3, PenLine, Package, FileText, Settings2, Archive, LogOut, Users } from "lucide-react";
+import { useState, useMemo, useCallback, useEffect } from "react";
+import { ClipboardList, BarChart3, PenLine, Package, FileText, Settings2, Archive, LogOut, Users, AlertTriangle } from "lucide-react";
 import { useDrafts } from "@/hooks/useDrafts";
 import { useRecords } from "@/hooks/useRecords";
 import { useProducts } from "@/hooks/useProducts";
 import { useStages } from "@/hooks/useStages";
 import { useAuth } from "@/hooks/useAuth";
+import { useTeamMember } from "@/hooks/useTeamMember";
 import DataEntryForm from "@/components/DataEntryForm";
 import Dashboard from "@/components/Dashboard";
 import ProductManagement from "@/components/ProductManagement";
@@ -14,6 +15,7 @@ import ProductionArchive from "@/components/ProductionArchive";
 import UserManagement from "@/components/UserManagement";
 import { cn } from "@/lib/utils";
 import { ReportFilters } from "@/types";
+import { toast } from "sonner";
 
 type Tab = "entry" | "products" | "reports" | "dashboard" | "stages" | "archive" | "users";
 
@@ -25,15 +27,45 @@ const defaultFilters: ReportFilters = {
   shift: "",
 };
 
+const DRAFT_ALERT_MS = 60 * 60 * 1000; // 1 hour
+
 const Index = () => {
-  const { profile, role, signOut, isAdmin, isViewer } = useAuth();
-  const defaultTab: Tab = isViewer ? "reports" : "entry";
-  const [tab, setTab] = useState<Tab>(defaultTab);
+  const { signOut, isDeveloper, role: authRole, profile } = useAuth();
+  const { member, logout: memberLogout } = useTeamMember();
+  const [tab, setTab] = useState<Tab>("entry");
   const [reportFilters, setReportFilters] = useState<ReportFilters>(defaultFilters);
   const { drafts, createDraft, updateReading, updateDraftMeta, deleteDraft } = useDrafts();
   const { records, submitDraft } = useRecords();
   const { products, addProduct, updateProduct, deleteProduct } = useProducts();
   const { stages, addStage, updateStage, deleteStage, getStageLabel } = useStages();
+  const [alertedDrafts, setAlertedDrafts] = useState<Set<string>>(new Set());
+
+  // Effective user info
+  const userName = isDeveloper ? (profile?.full_name || "المطور") : (member?.name || "");
+  const effectiveRole = isDeveloper ? (authRole || "admin") : (member?.role || "engineer");
+  const isAdmin = effectiveRole === "admin" || isDeveloper;
+
+  // Draft 1-hour alert
+  useEffect(() => {
+    if (drafts.length === 0) return;
+
+    const interval = setInterval(() => {
+      const now = Date.now();
+      drafts.forEach((draft) => {
+        const createdTime = new Date(draft.createdAt).getTime();
+        if (now - createdTime >= DRAFT_ALERT_MS && !alertedDrafts.has(draft.id)) {
+          const productName = products.find((p) => p.id === draft.productId)?.name || "صنف";
+          toast.warning(
+            `⚠️ تنبيه: الصنف "${productName}" مفتوح منذ أكثر من ساعة. يرجى استكماله.`,
+            { duration: 10000, icon: <AlertTriangle className="h-4 w-4" /> }
+          );
+          setAlertedDrafts((prev) => new Set(prev).add(draft.id));
+        }
+      });
+    }, 60000); // Check every minute
+
+    return () => clearInterval(interval);
+  }, [drafts, products, alertedDrafts]);
 
   const stageLabels = useMemo(() => {
     const map: Record<string, string> = {};
@@ -48,42 +80,45 @@ const Index = () => {
     setTab("reports");
   }, []);
 
-  const allTabs: { key: Tab; label: string; icon: React.ReactNode; roles?: string[] }[] = [
+  const handleLogout = async () => {
+    await memberLogout();
+    await signOut();
+  };
+
+  const allTabs: { key: Tab; label: string; icon: React.ReactNode; adminOnly?: boolean }[] = [
     { key: "entry", label: "إدخال", icon: <PenLine className="h-4 w-4" /> },
     { key: "products", label: "الأصناف", icon: <Package className="h-4 w-4" /> },
     { key: "stages", label: "المراحل", icon: <Settings2 className="h-4 w-4" /> },
     { key: "reports", label: "التقارير", icon: <FileText className="h-4 w-4" /> },
     { key: "archive", label: "أرشيف الجودة", icon: <Archive className="h-4 w-4" /> },
     { key: "dashboard", label: "لوحة التحكم", icon: <BarChart3 className="h-4 w-4" /> },
-    { key: "users", label: "المستخدمون", icon: <Users className="h-4 w-4" />, roles: ["admin"] },
+    { key: "users", label: "المستخدمون", icon: <Users className="h-4 w-4" />, adminOnly: true },
   ];
 
-  const tabs = allTabs.filter((t) => !t.roles || (role && t.roles.includes(role)));
+  const tabs = allTabs.filter((t) => !t.adminOnly || isAdmin);
 
   return (
     <div className="min-h-screen bg-background">
-      {/* Header */}
       <header className="sticky top-0 z-10 border-b border-border bg-primary px-4 py-3">
         <div className="mx-auto flex max-w-lg items-center gap-2.5">
           <ClipboardList className="h-5 w-5 text-accent" />
           <h1 className="text-base font-bold tracking-tight text-primary-foreground">
             نظام جودة الإنتاج
           </h1>
-          {profile?.full_name && (
-            <span className="text-[10px] text-primary-foreground/70">{profile.full_name}</span>
+          {userName && (
+            <span className="text-[10px] text-primary-foreground/70">{userName}</span>
           )}
           {drafts.length > 0 && (
             <span className="rounded-full bg-accent px-2 py-0.5 text-[10px] font-bold text-accent-foreground">
               {drafts.length} مسودة
             </span>
           )}
-          <button onClick={signOut} className="mr-auto text-primary-foreground/70 hover:text-primary-foreground">
+          <button onClick={handleLogout} className="mr-auto text-primary-foreground/70 hover:text-primary-foreground">
             <LogOut className="h-4 w-4" />
           </button>
         </div>
       </header>
 
-      {/* Tab Bar */}
       <div className="sticky top-[53px] z-10 border-b border-border bg-card">
         <div className="mx-auto flex max-w-lg">
           {tabs.map((t) => (
@@ -104,7 +139,6 @@ const Index = () => {
         </div>
       </div>
 
-      {/* Content */}
       <main className="mx-auto max-w-lg px-4 py-5">
         {tab === "entry" ? (
           <DataEntryForm
