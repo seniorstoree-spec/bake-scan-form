@@ -87,7 +87,7 @@ export default function UserManagement() {
     try {
       const { error } = await supabase
         .from("team_members")
-        .insert({ name: newName.trim(), role: newRole });
+        .insert({ name: newName.trim(), role: newRole as any });
       if (error) throw error;
       toast.success("تمت إضافة العضو");
       setNewName("");
