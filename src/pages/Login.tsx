@@ -19,9 +19,12 @@ export default function Login() {
   const [devPassword, setDevPassword] = useState("");
   const { signIn, user } = useAuth();
   const { registerAndSelect } = useTeamMember();
+  const navigate = useNavigate();
 
-  // If already logged in (developer), skip
-  if (user) return null;
+  if (user) {
+    navigate("/", { replace: true });
+    return null;
+  }
 
   const handleTeamLogin = async (e: React.FormEvent) => {
     e.preventDefault();
