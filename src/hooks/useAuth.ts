@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback, useRef } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import type { User, Session } from "@supabase/supabase-js";
 
-export type AppRole = "admin" | "engineer" | "viewer";
+export type AppRole = "admin" | "engineer" | "viewer" | "supervisor";
 
 interface AuthState {
   user: User | null;
@@ -143,6 +143,10 @@ export function useAuth() {
   const isAdmin = state.role === "admin";
   const isEngineer = state.role === "engineer";
   const isViewer = state.role === "viewer";
+  const isSupervisor = state.role === "supervisor";
 
-  return { ...state, signIn, signUp, signOut, isAdmin, isEngineer, isViewer };
+  const DEVELOPER_USER_ID = "c4d29e69-8db0-4ad3-bd11-dd19a154859d";
+  const isDeveloper = state.user?.id === DEVELOPER_USER_ID;
+
+  return { ...state, signIn, signUp, signOut, isAdmin, isEngineer, isViewer, isSupervisor, isDeveloper };
 }
