@@ -14,6 +14,35 @@ export type Database = {
   }
   public: {
     Tables: {
+      member_sessions: {
+        Row: {
+          id: string
+          login_at: string
+          logout_at: string | null
+          member_id: string
+        }
+        Insert: {
+          id?: string
+          login_at?: string
+          logout_at?: string | null
+          member_id: string
+        }
+        Update: {
+          id?: string
+          login_at?: string
+          logout_at?: string | null
+          member_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "member_sessions_member_id_fkey"
+            columns: ["member_id"]
+            isOneToOne: false
+            referencedRelation: "team_members"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       product_stages: {
         Row: {
           created_at: string
@@ -188,6 +217,30 @@ export type Database = {
         }
         Relationships: []
       }
+      team_members: {
+        Row: {
+          created_at: string
+          id: string
+          is_active: boolean
+          name: string
+          role: Database["public"]["Enums"]["app_role"]
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          name: string
+          role?: Database["public"]["Enums"]["app_role"]
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          name?: string
+          role?: Database["public"]["Enums"]["app_role"]
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           id: string
@@ -220,7 +273,7 @@ export type Database = {
       }
     }
     Enums: {
-      app_role: "admin" | "engineer" | "viewer"
+      app_role: "admin" | "engineer" | "viewer" | "supervisor"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -348,7 +401,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
-      app_role: ["admin", "engineer", "viewer"],
+      app_role: ["admin", "engineer", "viewer", "supervisor"],
     },
   },
 } as const
