@@ -152,6 +152,27 @@ export default function ReportsView({ records, products, stageLabels, filters, o
         ))}
       </div>
 
+      {filteredRecords.length === 0 && records.length > 0 && hasActiveFilters && (
+        <div className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-xs text-amber-900 space-y-2 dark:bg-amber-950/30 dark:text-amber-200 dark:border-amber-800">
+          <p className="font-semibold">لا توجد سجلات تطابق الفلاتر الحالية.</p>
+          {dataDateRange && (
+            <p>
+              البيانات المتاحة في النظام: <span className="font-bold">{dataDateRange.min}</span> حتى{" "}
+              <span className="font-bold">{dataDateRange.max}</span> ({records.length} سجل).
+            </p>
+          )}
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => onFilterChange(defaultFilters)}
+            className="h-7 text-xs"
+          >
+            <RotateCcw className="h-3 w-3 ml-1" />
+            مسح الفلاتر
+          </Button>
+        </div>
+      )}
+
       {tab === "details" && (
         <ReadingsDetailTable records={filteredRecords} products={products} stageLabels={stageLabels} />
       )}
