@@ -41,17 +41,19 @@ export default function ReportsView({ records, products, stageLabels, filters, o
       if (filters.productId && r.productId !== filters.productId) return false;
       if (filters.stage && r.stage !== filters.stage) return false;
       if (filters.shift && r.shift !== filters.shift) return false;
-      if (filters.dateFrom) {
-        const recordDate = r.date.slice(0, 10);
-        if (recordDate < filters.dateFrom) return false;
-      }
-      if (filters.dateTo) {
-        const recordDate = r.date.slice(0, 10);
-        if (recordDate > filters.dateTo) return false;
-      }
+      // Use submittedAt (when the record was logged) for date filtering
+      const refDate = (r.submittedAt || r.date || "").slice(0, 10);
+      if (filters.dateFrom && refDate < filters.dateFrom) return false;
+      if (filters.dateTo && refDate > filters.dateTo) return false;
       return true;
     });
   }, [records, filters]);
+
+  const dataDateRange = useMemo(() => {
+    if (records.length === 0) return null;
+    const dates = records.map((r) => (r.submittedAt || r.date || "").slice(0, 10)).filter(Boolean).sort();
+    return { min: dates[0], max: dates[dates.length - 1] };
+  }, [records]);
 
   const summary = useMemo(() => {
     const allValues = filteredRecords.flatMap((r) => r.readings.map((rd) => rd.value)).filter((v) => !isNaN(v) && v != null);
