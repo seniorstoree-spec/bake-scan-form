@@ -41,17 +41,19 @@ export default function ReportsView({ records, products, stageLabels, filters, o
       if (filters.productId && r.productId !== filters.productId) return false;
       if (filters.stage && r.stage !== filters.stage) return false;
       if (filters.shift && r.shift !== filters.shift) return false;
-      if (filters.dateFrom) {
-        const recordDate = r.date.slice(0, 10);
-        if (recordDate < filters.dateFrom) return false;
-      }
-      if (filters.dateTo) {
-        const recordDate = r.date.slice(0, 10);
-        if (recordDate > filters.dateTo) return false;
-      }
+      // Use submittedAt (when the record was logged) for date filtering
+      const refDate = (r.submittedAt || r.date || "").slice(0, 10);
+      if (filters.dateFrom && refDate < filters.dateFrom) return false;
+      if (filters.dateTo && refDate > filters.dateTo) return false;
       return true;
     });
   }, [records, filters]);
+
+  const dataDateRange = useMemo(() => {
+    if (records.length === 0) return null;
+    const dates = records.map((r) => (r.submittedAt || r.date || "").slice(0, 10)).filter(Boolean).sort();
+    return { min: dates[0], max: dates[dates.length - 1] };
+  }, [records]);
 
   const summary = useMemo(() => {
     const allValues = filteredRecords.flatMap((r) => r.readings.map((rd) => rd.value)).filter((v) => !isNaN(v) && v != null);
@@ -149,6 +151,27 @@ export default function ReportsView({ records, products, stageLabels, filters, o
           </button>
         ))}
       </div>
+
+      {filteredRecords.length === 0 && records.length > 0 && hasActiveFilters && (
+        <div className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-xs text-amber-900 space-y-2 dark:bg-amber-950/30 dark:text-amber-200 dark:border-amber-800">
+          <p className="font-semibold">لا توجد سجلات تطابق الفلاتر الحالية.</p>
+          {dataDateRange && (
+            <p>
+              البيانات المتاحة في النظام: <span className="font-bold">{dataDateRange.min}</span> حتى{" "}
+              <span className="font-bold">{dataDateRange.max}</span> ({records.length} سجل).
+            </p>
+          )}
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => onFilterChange(defaultFilters)}
+            className="h-7 text-xs"
+          >
+            <RotateCcw className="h-3 w-3 ml-1" />
+            مسح الفلاتر
+          </Button>
+        </div>
+      )}
 
       {tab === "details" && (
         <ReadingsDetailTable records={filteredRecords} products={products} stageLabels={stageLabels} />

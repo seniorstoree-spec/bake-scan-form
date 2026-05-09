@@ -106,7 +106,12 @@ export default function FilterBar({ filters, products, stageLabels, onFilterChan
             <Calendar
               mode="single"
               selected={dateFrom}
-              onSelect={(d) => update("dateFrom", d ? format(d, "yyyy-MM-dd") : "")}
+              onSelect={(d) => {
+                const v = d ? format(d, "yyyy-MM-dd") : "";
+                const next = { ...filters, dateFrom: v };
+                if (v && !filters.dateTo) next.dateTo = format(new Date(), "yyyy-MM-dd");
+                onFilterChange(next);
+              }}
               initialFocus
               className="p-3 pointer-events-auto"
             />
