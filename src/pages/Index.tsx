@@ -190,6 +190,7 @@ const Index = () => {
           />
         )}
       </main>
+      <ChangePasswordDialog open={mustChangePassword} onSubmit={changeOwnPassword} />
     </div>
   );
 };
