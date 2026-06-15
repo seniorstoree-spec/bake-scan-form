@@ -13,6 +13,7 @@ import ReportsView from "@/components/ReportsView";
 import StageManagement from "@/components/StageManagement";
 import ProductionArchive from "@/components/ProductionArchive";
 import UserManagement from "@/components/UserManagement";
+import ChangePasswordDialog from "@/components/ChangePasswordDialog";
 import { cn } from "@/lib/utils";
 import { ReportFilters } from "@/types";
 import { toast } from "sonner";
@@ -30,8 +31,8 @@ const defaultFilters: ReportFilters = {
 const DRAFT_ALERT_MS = 60 * 60 * 1000; // 1 hour
 
 const Index = () => {
-  const { signOut, isDeveloper, role: authRole, profile } = useAuth();
-  const { member, logout: memberLogout } = useTeamMember();
+  const { signOut } = useAuth();
+  const { member, logout: memberLogout, isDeveloper, changeOwnPassword } = useTeamMember();
   const [tab, setTab] = useState<Tab>("entry");
   const [reportFilters, setReportFilters] = useState<ReportFilters>(defaultFilters);
   const { drafts, createDraft, updateReading, updateDraftMeta, deleteDraft } = useDrafts();
@@ -41,9 +42,10 @@ const Index = () => {
   const [alertedDrafts, setAlertedDrafts] = useState<Set<string>>(new Set());
 
   // Effective user info
-  const userName = isDeveloper ? (profile?.full_name || "المطور") : (member?.name || "");
-  const effectiveRole = isDeveloper ? (authRole || "admin") : (member?.role || "engineer");
+  const userName = member?.name || "";
+  const effectiveRole = isDeveloper ? "admin" : (member?.role || "engineer");
   const isAdmin = effectiveRole === "admin" || isDeveloper;
+  const mustChangePassword = !!member?.must_change_password && !isDeveloper;
 
   // Draft 1-hour alert
   useEffect(() => {
