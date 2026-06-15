@@ -1,74 +1,85 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { ClipboardList, LogIn, Loader2, KeyRound } from "lucide-react";
+import { ClipboardList, LogIn, Loader2, KeyRound, UserPlus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { useAuth } from "@/hooks/useAuth";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import { supabase } from "@/integrations/supabase/client";
 import { useTeamMember } from "@/hooks/useTeamMember";
 import { toast } from "sonner";
 
+// Hidden shared Supabase Auth account (transparent to users)
 const SHARED_EMAIL = "Qc.Team@elabdfoods.com";
 const SHARED_PASSWORD = "qc_4321";
 
+async function ensureSupabaseSession() {
+  const { data } = await supabase.auth.getSession();
+  if (data.session) return;
+  const { error } = await supabase.auth.signInWithPassword({
+    email: SHARED_EMAIL,
+    password: SHARED_PASSWORD,
+  });
+  if (error?.message?.includes("Invalid login")) {
+    await supabase.auth.signUp({
+      email: SHARED_EMAIL,
+      password: SHARED_PASSWORD,
+      options: { data: { full_name: "QC Team" } },
+    });
+    await supabase.auth.signInWithPassword({ email: SHARED_EMAIL, password: SHARED_PASSWORD });
+  }
+}
+
 export default function Login() {
   const [name, setName] = useState("");
+  const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
-  const [devMode, setDevMode] = useState(false);
-  const [devEmail, setDevEmail] = useState("");
-  const [devPassword, setDevPassword] = useState("");
-  const { signIn, user } = useAuth();
-  const { registerAndSelect } = useTeamMember();
+  const [mode, setMode] = useState<"login" | "register">("login");
+  const [forgotOpen, setForgotOpen] = useState(false);
+  const [forgotName, setForgotName] = useState("");
+  const [forgotLoading, setForgotLoading] = useState(false);
+  const { signInWithName, registerWithPassword, requestPasswordReset, member } = useTeamMember();
   const navigate = useNavigate();
 
-  if (user) {
-    navigate("/", { replace: true });
-    return null;
-  }
+  useEffect(() => {
+    if (member) navigate("/", { replace: true });
+  }, [member, navigate]);
 
-  const handleTeamLogin = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim()) {
-      toast.error("يرجى إدخال اسمك");
+    if (!name.trim() || !password) {
+      toast.error("أدخل الاسم وكلمة المرور");
       return;
     }
     setLoading(true);
     try {
-      const { error } = await signIn(SHARED_EMAIL, SHARED_PASSWORD);
-      if (error) {
-        // If account doesn't exist yet, create it
-        if (error.message.includes("Invalid login")) {
-          const { supabase } = await import("@/integrations/supabase/client");
-          const { error: signUpError } = await supabase.auth.signUp({
-            email: SHARED_EMAIL,
-            password: SHARED_PASSWORD,
-            options: { data: { full_name: "QC Team" } },
-          });
-          if (signUpError) throw signUpError;
-          // Try login again
-          const { error: retryError } = await signIn(SHARED_EMAIL, SHARED_PASSWORD);
-          if (retryError) throw retryError;
-        } else {
-          throw error;
-        }
-      }
-      await registerAndSelect(name.trim());
-      toast.success(`مرحباً ${name.trim()}`);
+      await ensureSupabaseSession();
+      const m =
+        mode === "login"
+          ? await signInWithName(name.trim(), password)
+          : await registerWithPassword(name.trim(), password);
+      toast.success(`مرحباً ${m.name}`);
+      navigate("/", { replace: true });
     } catch (err: any) {
-      console.error(err);
       toast.error(err.message || "فشل تسجيل الدخول");
     }
     setLoading(false);
   };
 
-  const handleDevLogin = async (e: React.FormEvent) => {
+  const handleForgot = async (e: React.FormEvent) => {
     e.preventDefault();
-    setLoading(true);
-    const { error } = await signIn(devEmail, devPassword);
-    if (error) {
-      toast.error("بيانات الدخول غير صحيحة");
+    if (!forgotName.trim()) return toast.error("أدخل اسمك");
+    setForgotLoading(true);
+    try {
+      await ensureSupabaseSession();
+      await requestPasswordReset(forgotName.trim());
+      toast.success("تم إرسال طلبك للمطور، سيتم التواصل معك قريباً");
+      setForgotOpen(false);
+      setForgotName("");
+    } catch (e: any) {
+      toast.error(e.message || "فشل إرسال الطلب");
     }
-    setLoading(false);
+    setForgotLoading(false);
   };
 
   return (
@@ -80,88 +91,94 @@ export default function Login() {
             <span className="text-base font-bold">نظام جودة الإنتاج</span>
           </div>
           <p className="text-sm text-muted-foreground">
-            {devMode ? "تسجيل دخول المطور" : "تسجيل الدخول"}
+            {mode === "login" ? "تسجيل الدخول" : "إنشاء حساب جديد"}
           </p>
         </div>
 
-        {!devMode ? (
-          <form onSubmit={handleTeamLogin} className="space-y-4 rounded-lg border border-border bg-card p-5">
+        <form onSubmit={handleSubmit} className="space-y-4 rounded-lg border border-border bg-card p-5">
+          <div className="space-y-1.5">
+            <Label className="text-xs font-semibold">اسم المستخدم</Label>
+            <Input
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="أدخل اسمك الكامل"
+              required
+              className="text-sm"
+              autoFocus
+            />
+          </div>
+
+          <div className="space-y-1.5">
+            <Label className="text-xs font-semibold">كلمة المرور</Label>
+            <Input
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="••••••••"
+              required
+              className="text-sm"
+              dir="ltr"
+            />
+          </div>
+
+          <Button type="submit" className="w-full gap-2" disabled={loading}>
+            {loading ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : mode === "login" ? (
+              <LogIn className="h-4 w-4" />
+            ) : (
+              <UserPlus className="h-4 w-4" />
+            )}
+            {mode === "login" ? "دخول" : "إنشاء حساب"}
+          </Button>
+
+          <div className="flex items-center justify-between text-xs">
+            <button
+              type="button"
+              onClick={() => setMode(mode === "login" ? "register" : "login")}
+              className="text-accent hover:underline"
+            >
+              {mode === "login" ? "إنشاء حساب جديد" : "لدي حساب بالفعل"}
+            </button>
+            {mode === "login" && (
+              <button
+                type="button"
+                onClick={() => setForgotOpen(true)}
+                className="text-muted-foreground hover:text-foreground inline-flex items-center gap-1"
+              >
+                <KeyRound className="h-3 w-3" />
+                نسيت كلمة المرور؟
+              </button>
+            )}
+          </div>
+        </form>
+      </div>
+
+      <Dialog open={forgotOpen} onOpenChange={setForgotOpen}>
+        <DialogContent dir="rtl" className="max-w-sm">
+          <DialogHeader>
+            <DialogTitle>استعادة كلمة المرور</DialogTitle>
+            <DialogDescription className="text-xs">
+              سيتم إرسال طلبك إلى المطور لإعادة تعيين كلمة المرور
+            </DialogDescription>
+          </DialogHeader>
+          <form onSubmit={handleForgot} className="space-y-3">
             <div className="space-y-1.5">
-              <Label className="text-xs font-semibold">اسم المستخدم</Label>
+              <Label className="text-xs">اسم المستخدم</Label>
               <Input
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                placeholder="أدخل اسمك الكامل"
+                value={forgotName}
+                onChange={(e) => setForgotName(e.target.value)}
+                placeholder="أدخل اسمك"
                 required
-                className="text-sm"
                 autoFocus
               />
             </div>
-
-            <Button type="submit" className="w-full gap-2" disabled={loading}>
-              {loading ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
-              ) : (
-                <LogIn className="h-4 w-4" />
-              )}
-              دخول
+            <Button type="submit" disabled={forgotLoading} className="w-full">
+              {forgotLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : "إرسال الطلب"}
             </Button>
-
-            <div className="text-center">
-              <button
-                type="button"
-                onClick={() => setDevMode(true)}
-                className="text-[10px] text-muted-foreground/50 hover:text-muted-foreground"
-              >
-                <KeyRound className="h-3 w-3 inline ml-1" />
-                دخول المطور
-              </button>
-            </div>
           </form>
-        ) : (
-          <form onSubmit={handleDevLogin} className="space-y-4 rounded-lg border border-border bg-card p-5">
-            <div className="space-y-1.5">
-              <Label className="text-xs font-semibold">البريد الإلكتروني</Label>
-              <Input
-                type="email"
-                value={devEmail}
-                onChange={(e) => setDevEmail(e.target.value)}
-                placeholder="developer@email.com"
-                required
-                className="text-sm"
-                dir="ltr"
-              />
-            </div>
-            <div className="space-y-1.5">
-              <Label className="text-xs font-semibold">كلمة المرور</Label>
-              <Input
-                type="password"
-                value={devPassword}
-                onChange={(e) => setDevPassword(e.target.value)}
-                placeholder="••••••••"
-                required
-                className="text-sm"
-                dir="ltr"
-              />
-            </div>
-
-            <Button type="submit" className="w-full gap-2" disabled={loading}>
-              {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <LogIn className="h-4 w-4" />}
-              دخول
-            </Button>
-
-            <div className="text-center">
-              <button
-                type="button"
-                onClick={() => setDevMode(false)}
-                className="text-xs text-accent hover:underline"
-              >
-                رجوع لتسجيل دخول الفريق
-              </button>
-            </div>
-          </form>
-        )}
-      </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

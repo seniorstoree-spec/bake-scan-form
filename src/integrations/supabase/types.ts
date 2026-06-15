@@ -43,6 +43,33 @@ export type Database = {
           },
         ]
       }
+      password_reset_requests: {
+        Row: {
+          created_at: string
+          id: string
+          member_name: string
+          notes: string | null
+          resolved_at: string | null
+          status: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          member_name: string
+          notes?: string | null
+          resolved_at?: string | null
+          status?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          member_name?: string
+          notes?: string | null
+          resolved_at?: string | null
+          status?: string
+        }
+        Relationships: []
+      }
       product_stages: {
         Row: {
           created_at: string
@@ -222,21 +249,27 @@ export type Database = {
           created_at: string
           id: string
           is_active: boolean
+          must_change_password: boolean
           name: string
+          password: string
           role: Database["public"]["Enums"]["app_role"]
         }
         Insert: {
           created_at?: string
           id?: string
           is_active?: boolean
+          must_change_password?: boolean
           name: string
+          password?: string
           role?: Database["public"]["Enums"]["app_role"]
         }
         Update: {
           created_at?: string
           id?: string
           is_active?: boolean
+          must_change_password?: boolean
           name?: string
+          password?: string
           role?: Database["public"]["Enums"]["app_role"]
         }
         Relationships: []
