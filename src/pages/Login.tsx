@@ -5,12 +5,12 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
-import { useTeamMember, USER_EMAIL, USER_PASSWORD } from "@/hooks/useTeamMember";
+import { useTeamMember } from "@/hooks/useTeamMember";
 import { toast } from "sonner";
 
-// Single shared Supabase Auth account used by all clients
-const SHARED_EMAIL = USER_EMAIL;
-const SHARED_PASSWORD = USER_PASSWORD;
+// Internal Supabase Auth account shared by all clients (transparent to users)
+const SHARED_EMAIL = "Qc.Team@elabdfoods.com";
+const SHARED_PASSWORD = "qc_4321";
 
 async function ensureSupabaseSession() {
   const { data } = await supabase.auth.getSession();
