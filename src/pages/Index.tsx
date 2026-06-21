@@ -143,7 +143,7 @@ const Index = () => {
       </div>
 
       <main className="mx-auto max-w-lg px-4 py-5">
-        {tab === "entry" ? (
+        {activeTab === "entry" ? (
           <DataEntryForm
             products={products}
             drafts={drafts}
@@ -154,7 +154,7 @@ const Index = () => {
             onDeleteDraft={deleteDraft}
             onSubmitDraft={(draft) => submitDraft(draft, products)}
           />
-        ) : tab === "products" ? (
+        ) : activeTab === "products" && isAdmin ? (
           <ProductManagement
             products={products}
             stages={stages}
@@ -163,14 +163,14 @@ const Index = () => {
             onUpdate={updateProduct}
             onDelete={deleteProduct}
           />
-        ) : tab === "stages" ? (
+        ) : activeTab === "stages" && isAdmin ? (
           <StageManagement
             stages={stages}
             onAdd={addStage}
             onUpdate={updateStage}
             onDelete={deleteStage}
           />
-        ) : tab === "reports" ? (
+        ) : activeTab === "reports" ? (
           <ReportsView
             records={records}
             products={products}
@@ -178,9 +178,9 @@ const Index = () => {
             filters={reportFilters}
             onFilterChange={setReportFilters}
           />
-        ) : tab === "archive" ? (
+        ) : activeTab === "archive" ? (
           <ProductionArchive />
-        ) : tab === "users" ? (
+        ) : activeTab === "users" && isAdmin ? (
           <UserManagement />
         ) : (
           <Dashboard
