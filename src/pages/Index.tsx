@@ -89,8 +89,8 @@ const Index = () => {
 
   const allTabs: { key: Tab; label: string; icon: React.ReactNode; adminOnly?: boolean }[] = [
     { key: "entry", label: "إدخال", icon: <PenLine className="h-4 w-4" /> },
-    { key: "products", label: "الأصناف", icon: <Package className="h-4 w-4" /> },
-    { key: "stages", label: "المراحل", icon: <Settings2 className="h-4 w-4" /> },
+    { key: "products", label: "الأصناف", icon: <Package className="h-4 w-4" />, adminOnly: true },
+    { key: "stages", label: "المراحل", icon: <Settings2 className="h-4 w-4" />, adminOnly: true },
     { key: "reports", label: "التقارير", icon: <FileText className="h-4 w-4" /> },
     { key: "archive", label: "أرشيف الجودة", icon: <Archive className="h-4 w-4" /> },
     { key: "dashboard", label: "لوحة التحكم", icon: <BarChart3 className="h-4 w-4" /> },
@@ -98,6 +98,7 @@ const Index = () => {
   ];
 
   const tabs = allTabs.filter((t) => !t.adminOnly || isAdmin);
+  const activeTab: Tab = tabs.some((t) => t.key === tab) ? tab : "entry";
 
   return (
     <div className="min-h-screen bg-background">
