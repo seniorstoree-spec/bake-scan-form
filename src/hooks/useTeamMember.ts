@@ -15,7 +15,7 @@ const AUTH_KEY = "qc_auth_v2";
 
 // Fixed credentials — the only accepted login pairs
 export const USER_EMAIL = "QC.Team@elabdfoods.com";
-export const USER_PASSWORD = "qc@1234";
+export const USER_PASSWORD = "QC@1234";
 export const DEV_EMAIL = "eslam.kamel@elabdfoods.com";
 export const DEV_PASSWORD = "Ee1986";
 
