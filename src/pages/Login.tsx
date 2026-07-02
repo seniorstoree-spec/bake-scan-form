@@ -65,7 +65,7 @@ export default function Login() {
         <div className="text-center space-y-2">
           <div className="inline-flex items-center justify-center gap-2 bg-primary text-primary-foreground px-4 py-2 rounded-lg">
             <ClipboardList className="h-5 w-5 text-accent" />
-            <span className="text-base font-bold">نظام جودة الإنتاج</span>
+            <span className="text-base font-bold">نظام مراقبة الجودة</span>
           </div>
           <p className="text-sm text-muted-foreground">تسجيل الدخول</p>
         </div>
