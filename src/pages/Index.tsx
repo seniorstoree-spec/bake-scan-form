@@ -106,7 +106,7 @@ const Index = () => {
         <div className="mx-auto flex max-w-lg items-center gap-2.5">
           <ClipboardList className="h-5 w-5 text-accent" />
           <h1 className="text-base font-bold tracking-tight text-primary-foreground">
-            نظام جودة الإنتاج
+            نظام مراقبة الجودة
           </h1>
           {userName && (
             <span className="text-[10px] text-primary-foreground/70">{userName}</span>
