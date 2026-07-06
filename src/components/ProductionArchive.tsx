@@ -1,7 +1,7 @@
 import { useState, useMemo } from "react";
 import { format } from "date-fns";
 import { ar } from "date-fns/locale";
-import { Archive, CalendarIcon, Search, ChevronDown, ChevronUp, User, Layers, Trash2 } from "lucide-react";
+import { Archive, CalendarIcon, Search, ChevronDown, ChevronUp, User, Layers, Trash2, Folder, ArrowRight, Package } from "lucide-react";
 import { useProductionArchive, ArchiveEntry } from "@/hooks/useProductionArchive";
 import { useProducts } from "@/hooks/useProducts";
 import { useStages } from "@/hooks/useStages";
@@ -33,7 +33,6 @@ function ArchiveItemDetail({ item, stageLabels }: { item: ArchiveEntry; stageLab
         </div>
       </div>
 
-      {/* Stats */}
       {item.average != null && (
         <div className="grid grid-cols-4 gap-1.5">
           <div className="rounded bg-card border border-border p-1.5 text-center">
@@ -57,7 +56,6 @@ function ArchiveItemDetail({ item, stageLabels }: { item: ArchiveEntry; stageLab
         </div>
       )}
 
-      {/* Readings */}
       {item.readings && item.readings.length > 0 && (
         <div>
           <p className="text-[10px] text-muted-foreground font-semibold mb-1">القراءات:</p>
@@ -86,9 +84,9 @@ export default function ProductionArchive() {
   const { isAdmin } = useAuth();
   const [dateFrom, setDateFrom] = useState<Date | undefined>();
   const [dateTo, setDateTo] = useState<Date | undefined>();
-  const [selectedProduct, setSelectedProduct] = useState("");
   const [selectedShift, setSelectedShift] = useState("");
-  const [productSearchOpen, setProductSearchOpen] = useState(false);
+  const [openedFolder, setOpenedFolder] = useState<string | null>(null);
+  const [folderSearch, setFolderSearch] = useState("");
   const [expandedId, setExpandedId] = useState<string | null>(null);
 
   const stageLabels = useMemo(() => {
@@ -97,24 +95,18 @@ export default function ProductionArchive() {
     return map;
   }, [stages]);
 
-  const allProductNames = useMemo(() => {
-    return products.map((p) => p.name).sort();
-  }, [products]);
-
   const filteredEntries = useMemo(() => {
     return entries.filter((e) => {
-      if (selectedProduct && e.product_name !== selectedProduct) return false;
       if (selectedShift && e.shift !== selectedShift) return false;
       if (dateFrom && e.production_date < format(dateFrom, "yyyy-MM-dd")) return false;
       if (dateTo && e.production_date > format(dateTo, "yyyy-MM-dd")) return false;
       return true;
     });
-  }, [entries, selectedProduct, selectedShift, dateFrom, dateTo]);
+  }, [entries, selectedShift, dateFrom, dateTo]);
 
-  const hasFilters = selectedProduct || selectedShift || dateFrom || dateTo;
+  const hasFilters = selectedShift || dateFrom || dateTo;
 
   const clearFilters = () => {
-    setSelectedProduct("");
     setSelectedShift("");
     setDateFrom(undefined);
     setDateTo(undefined);
@@ -130,24 +122,55 @@ export default function ProductionArchive() {
     }
   };
 
-  const grouped = useMemo(() => {
-    const map = new Map<string, typeof filteredEntries>();
+  // Group entries by product folder
+  const folders = useMemo(() => {
+    const map = new Map<string, ArchiveEntry[]>();
     filteredEntries.forEach((e) => {
+      const arr = map.get(e.product_name) || [];
+      arr.push(e);
+      map.set(e.product_name, arr);
+    });
+    // Ensure every product has a folder (even empty)
+    products.forEach((p) => {
+      if (!map.has(p.name)) map.set(p.name, []);
+    });
+    return Array.from(map.entries())
+      .filter(([name]) => name.toLowerCase().includes(folderSearch.toLowerCase()))
+      .sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0], "ar"));
+  }, [filteredEntries, products, folderSearch]);
+
+  const openedFolderEntries = useMemo(() => {
+    if (!openedFolder) return [];
+    return filteredEntries
+      .filter((e) => e.product_name === openedFolder)
+      .sort((a, b) => b.production_date.localeCompare(a.production_date));
+  }, [openedFolder, filteredEntries]);
+
+  const groupedByDate = useMemo(() => {
+    const map = new Map<string, ArchiveEntry[]>();
+    openedFolderEntries.forEach((e) => {
       const arr = map.get(e.production_date) || [];
       arr.push(e);
       map.set(e.production_date, arr);
     });
     return Array.from(map.entries()).sort((a, b) => b[0].localeCompare(a[0]));
-  }, [filteredEntries]);
+  }, [openedFolderEntries]);
 
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <Archive className="h-4 w-4 text-accent" />
-          <h2 className="text-sm font-bold text-muted-foreground">أرشيف تقارير الجودة</h2>
+          <h2 className="text-sm font-bold text-muted-foreground">
+            {openedFolder ? `أرشيف: ${openedFolder}` : "أرشيف تقارير الجودة"}
+          </h2>
         </div>
-        {hasFilters && (
+        {openedFolder ? (
+          <Button variant="ghost" size="sm" onClick={() => { setOpenedFolder(null); setExpandedId(null); }} className="h-8 text-xs gap-1">
+            <ArrowRight className="h-3.5 w-3.5" />
+            رجوع للفولدرات
+          </Button>
+        ) : hasFilters && (
           <Button variant="ghost" size="sm" onClick={clearFilters} className="h-8 text-xs text-muted-foreground hover:text-destructive">
             مسح الفلاتر
           </Button>
@@ -155,158 +178,210 @@ export default function ProductionArchive() {
       </div>
 
       {/* Filters */}
-      <div className="space-y-2">
-        <Popover open={productSearchOpen} onOpenChange={setProductSearchOpen}>
-          <PopoverTrigger asChild>
-            <Button variant="outline" size="sm" className="w-full justify-between text-xs h-9">
-              <div className="flex items-center gap-1.5">
-                <Search className="h-3.5 w-3.5" />
-                {selectedProduct || "بحث عن صنف..."}
-              </div>
-            </Button>
-          </PopoverTrigger>
-          <PopoverContent className="w-full p-0" align="start">
-            <Command>
-              <CommandInput placeholder="اكتب اسم الصنف..." className="text-xs" />
-              <CommandList>
-                <CommandEmpty className="py-3 text-xs text-center text-muted-foreground">لا توجد نتائج</CommandEmpty>
-                <CommandGroup>
-                  <CommandItem onSelect={() => { setSelectedProduct(""); setProductSearchOpen(false); }} className="text-xs">الكل</CommandItem>
-                  {allProductNames.map((name) => (
-                    <CommandItem key={name} onSelect={() => { setSelectedProduct(name); setProductSearchOpen(false); }} className="text-xs">{name}</CommandItem>
-                  ))}
-                </CommandGroup>
-              </CommandList>
-            </Command>
-          </PopoverContent>
-        </Popover>
+      {!openedFolder && (
+        <div className="space-y-2">
+          <div className="relative">
+            <Search className="absolute right-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
+            <input
+              type="text"
+              placeholder="بحث عن فولدر صنف..."
+              value={folderSearch}
+              onChange={(e) => setFolderSearch(e.target.value)}
+              className="w-full h-9 pr-9 pl-3 text-xs rounded-md border border-input bg-background"
+            />
+          </div>
 
-        <div className="grid grid-cols-3 gap-2">
-          <Select value={selectedShift || "all"} onValueChange={(v) => setSelectedShift(v === "all" ? "" : v)}>
-            <SelectTrigger className="h-9 text-xs"><SelectValue placeholder="الوردية" /></SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all" className="text-xs">الكل</SelectItem>
-              <SelectItem value="صباحي" className="text-xs">صباحي</SelectItem>
-              <SelectItem value="مسائي" className="text-xs">مسائي</SelectItem>
-            </SelectContent>
-          </Select>
+          <div className="grid grid-cols-3 gap-2">
+            <Select value={selectedShift || "all"} onValueChange={(v) => setSelectedShift(v === "all" ? "" : v)}>
+              <SelectTrigger className="h-9 text-xs"><SelectValue placeholder="الوردية" /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all" className="text-xs">الكل</SelectItem>
+                <SelectItem value="صباحي" className="text-xs">صباحي</SelectItem>
+                <SelectItem value="مسائي" className="text-xs">مسائي</SelectItem>
+              </SelectContent>
+            </Select>
 
-          <Popover>
-            <PopoverTrigger asChild>
-              <Button variant="outline" size="sm" className={cn("h-9 text-xs justify-start", !dateFrom && "text-muted-foreground")}>
-                <CalendarIcon className="h-3 w-3 ml-1" />
-                {dateFrom ? format(dateFrom, "MM/dd") : "من"}
-              </Button>
-            </PopoverTrigger>
-            <PopoverContent className="w-auto p-0" align="start">
-              <Calendar mode="single" selected={dateFrom} onSelect={setDateFrom} className="p-3 pointer-events-auto" />
-            </PopoverContent>
-          </Popover>
+            <Popover>
+              <PopoverTrigger asChild>
+                <Button variant="outline" size="sm" className={cn("h-9 text-xs justify-start", !dateFrom && "text-muted-foreground")}>
+                  <CalendarIcon className="h-3 w-3 ml-1" />
+                  {dateFrom ? format(dateFrom, "MM/dd") : "من"}
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent className="w-auto p-0" align="start">
+                <Calendar mode="single" selected={dateFrom} onSelect={setDateFrom} className="p-3 pointer-events-auto" />
+              </PopoverContent>
+            </Popover>
 
-          <Popover>
-            <PopoverTrigger asChild>
-              <Button variant="outline" size="sm" className={cn("h-9 text-xs justify-start", !dateTo && "text-muted-foreground")}>
-                <CalendarIcon className="h-3 w-3 ml-1" />
-                {dateTo ? format(dateTo, "MM/dd") : "إلى"}
-              </Button>
-            </PopoverTrigger>
-            <PopoverContent className="w-auto p-0" align="start">
-              <Calendar mode="single" selected={dateTo} onSelect={setDateTo} className="p-3 pointer-events-auto" />
-            </PopoverContent>
-          </Popover>
+            <Popover>
+              <PopoverTrigger asChild>
+                <Button variant="outline" size="sm" className={cn("h-9 text-xs justify-start", !dateTo && "text-muted-foreground")}>
+                  <CalendarIcon className="h-3 w-3 ml-1" />
+                  {dateTo ? format(dateTo, "MM/dd") : "إلى"}
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent className="w-auto p-0" align="start">
+                <Calendar mode="single" selected={dateTo} onSelect={setDateTo} className="p-3 pointer-events-auto" />
+              </PopoverContent>
+            </Popover>
+          </div>
         </div>
-      </div>
+      )}
 
       {/* Stats */}
       <div className="grid grid-cols-3 gap-2">
         <div className="rounded-lg border border-border bg-card p-2.5 text-center">
           <p className="text-[10px] text-muted-foreground font-semibold">إجمالي السجلات</p>
-          <p className="text-lg font-bold text-foreground">{filteredEntries.length}</p>
+          <p className="text-lg font-bold text-foreground">
+            {openedFolder ? openedFolderEntries.length : filteredEntries.length}
+          </p>
         </div>
         <div className="rounded-lg border border-border bg-card p-2.5 text-center">
-          <p className="text-[10px] text-muted-foreground font-semibold">أصناف مختلفة</p>
-          <p className="text-lg font-bold text-foreground">{new Set(filteredEntries.map((e) => e.product_name)).size}</p>
+          <p className="text-[10px] text-muted-foreground font-semibold">
+            {openedFolder ? "أيام إنتاج الصنف" : "أصناف بها بيانات"}
+          </p>
+          <p className="text-lg font-bold text-foreground">
+            {openedFolder
+              ? new Set(openedFolderEntries.map((e) => e.production_date)).size
+              : new Set(filteredEntries.map((e) => e.product_name)).size}
+          </p>
         </div>
         <div className="rounded-lg border border-border bg-card p-2.5 text-center">
-          <p className="text-[10px] text-muted-foreground font-semibold">أيام الإنتاج</p>
-          <p className="text-lg font-bold text-foreground">{new Set(filteredEntries.map((e) => e.production_date)).size}</p>
+          <p className="text-[10px] text-muted-foreground font-semibold">
+            {openedFolder ? "خارج النطاق" : "إجمالي الفولدرات"}
+          </p>
+          <p className={cn("text-lg font-bold", openedFolder && openedFolderEntries.reduce((s, e) => s + (e.out_of_range ?? 0), 0) > 0 ? "text-destructive" : "text-foreground")}>
+            {openedFolder
+              ? openedFolderEntries.reduce((s, e) => s + (e.out_of_range ?? 0), 0)
+              : folders.length}
+          </p>
         </div>
       </div>
 
       {/* Content */}
       {loading ? (
         <div className="text-center py-8 text-sm text-muted-foreground">جاري التحميل...</div>
-      ) : grouped.length === 0 ? (
-        <div className="text-center py-8 space-y-2">
-          <Archive className="h-8 w-8 mx-auto text-muted-foreground/40" />
-          <p className="text-sm text-muted-foreground">لا توجد بيانات في الأرشيف</p>
-        </div>
-      ) : (
-        <div className="space-y-3">
-          {grouped.map(([date, items]) => (
-            <div key={date} className="rounded-lg border border-border overflow-hidden">
-              <div className="bg-accent/30 px-3 py-2 flex items-center justify-between">
-                <span className="text-xs font-bold text-foreground">
-                  {format(new Date(date + "T00:00:00"), "EEEE yyyy/MM/dd", { locale: ar })}
-                </span>
-                <span className="text-[10px] text-muted-foreground">{items.length} صنف</span>
-              </div>
-              <div className="divide-y divide-border">
-                {items.map((item) => (
-                  <div key={item.id}>
-                    <button
-                      onClick={() => setExpandedId(expandedId === item.id ? null : item.id)}
-                      className="w-full px-3 py-2 flex items-center justify-between hover:bg-muted/30 transition-colors"
-                    >
-                      <div className="flex items-center gap-2">
-                        <span className={cn(
-                          "text-[10px] font-bold px-1.5 py-0.5 rounded",
-                          item.shift === "صباحي"
-                            ? "bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-400"
-                            : "bg-indigo-100 text-indigo-800 dark:bg-indigo-900/30 dark:text-indigo-400"
-                        )}>
-                          {item.shift}
-                        </span>
-                        <span className="text-xs font-semibold text-foreground">{item.product_name}</span>
-                        {item.stage && (
-                          <span className="text-[10px] text-muted-foreground">({stageLabels[item.stage] || item.stage})</span>
-                        )}
-                      </div>
-                      <div className="flex items-center gap-1.5">
-                        {item.engineer && (
-                          <span className="text-[10px] text-muted-foreground">{item.engineer}</span>
-                        )}
-                        {expandedId === item.id ? (
-                          <ChevronUp className="h-3.5 w-3.5 text-muted-foreground" />
-                        ) : (
-                          <ChevronDown className="h-3.5 w-3.5 text-muted-foreground" />
-                        )}
-                      </div>
-                    </button>
-                    {expandedId === item.id && (
-                      <div>
-                        <ArchiveItemDetail item={item} stageLabels={stageLabels} />
-                        {isAdmin && (
-                          <div className="px-3 py-2 bg-muted/40 border-t border-border">
-                            <Button
-                              variant="destructive"
-                              size="sm"
-                              className="w-full gap-1.5 text-xs h-8"
-                              onClick={() => handleDelete(item.id)}
-                            >
-                              <Trash2 className="h-3 w-3" />
-                              حذف السجل
-                            </Button>
-                          </div>
-                        )}
-                      </div>
-                    )}
+      ) : !openedFolder ? (
+        // Folder grid
+        folders.length === 0 ? (
+          <div className="text-center py-8 space-y-2">
+            <Folder className="h-8 w-8 mx-auto text-muted-foreground/40" />
+            <p className="text-sm text-muted-foreground">لا توجد فولدرات</p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-2 gap-2">
+            {folders.map(([name, items]) => {
+              const totalOOR = items.reduce((s, e) => s + (e.out_of_range ?? 0), 0);
+              const isEmpty = items.length === 0;
+              return (
+                <button
+                  key={name}
+                  onClick={() => !isEmpty && setOpenedFolder(name)}
+                  disabled={isEmpty}
+                  className={cn(
+                    "group rounded-lg border p-3 text-right transition-all",
+                    isEmpty
+                      ? "border-dashed border-border/60 bg-muted/20 opacity-60 cursor-not-allowed"
+                      : "border-border bg-card hover:border-accent hover:shadow-md hover:bg-accent/5"
+                  )}
+                >
+                  <div className="flex items-start justify-between mb-2">
+                    <Folder className={cn(
+                      "h-6 w-6",
+                      isEmpty ? "text-muted-foreground/40" : "text-accent fill-accent/20 group-hover:fill-accent/40"
+                    )} />
+                    <span className={cn(
+                      "text-[10px] font-bold px-1.5 py-0.5 rounded",
+                      isEmpty ? "bg-muted text-muted-foreground" : "bg-accent/10 text-accent"
+                    )}>
+                      {items.length} سجل
+                    </span>
                   </div>
-                ))}
+                  <p className="text-xs font-bold text-foreground line-clamp-2 mb-1">{name}</p>
+                  {totalOOR > 0 && (
+                    <p className="text-[10px] text-destructive font-semibold">⚠ {totalOOR} خارج النطاق</p>
+                  )}
+                  {isEmpty && (
+                    <p className="text-[10px] text-muted-foreground">فولدر فارغ</p>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        )
+      ) : (
+        // Opened folder: show entries grouped by date
+        groupedByDate.length === 0 ? (
+          <div className="text-center py-8 space-y-2">
+            <Package className="h-8 w-8 mx-auto text-muted-foreground/40" />
+            <p className="text-sm text-muted-foreground">لا توجد بيانات لهذا الصنف</p>
+          </div>
+        ) : (
+          <div className="space-y-3">
+            {groupedByDate.map(([date, items]) => (
+              <div key={date} className="rounded-lg border border-border overflow-hidden">
+                <div className="bg-accent/30 px-3 py-2 flex items-center justify-between">
+                  <span className="text-xs font-bold text-foreground">
+                    {format(new Date(date + "T00:00:00"), "EEEE yyyy/MM/dd", { locale: ar })}
+                  </span>
+                  <span className="text-[10px] text-muted-foreground">{items.length} سجل</span>
+                </div>
+                <div className="divide-y divide-border">
+                  {items.map((item) => (
+                    <div key={item.id}>
+                      <button
+                        onClick={() => setExpandedId(expandedId === item.id ? null : item.id)}
+                        className="w-full px-3 py-2 flex items-center justify-between hover:bg-muted/30 transition-colors"
+                      >
+                        <div className="flex items-center gap-2">
+                          <span className={cn(
+                            "text-[10px] font-bold px-1.5 py-0.5 rounded",
+                            item.shift === "صباحي"
+                              ? "bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-400"
+                              : "bg-indigo-100 text-indigo-800 dark:bg-indigo-900/30 dark:text-indigo-400"
+                          )}>
+                            {item.shift}
+                          </span>
+                          {item.stage && (
+                            <span className="text-[10px] text-muted-foreground">{stageLabels[item.stage] || item.stage}</span>
+                          )}
+                        </div>
+                        <div className="flex items-center gap-1.5">
+                          {item.engineer && (
+                            <span className="text-[10px] text-muted-foreground">{item.engineer}</span>
+                          )}
+                          {expandedId === item.id ? (
+                            <ChevronUp className="h-3.5 w-3.5 text-muted-foreground" />
+                          ) : (
+                            <ChevronDown className="h-3.5 w-3.5 text-muted-foreground" />
+                          )}
+                        </div>
+                      </button>
+                      {expandedId === item.id && (
+                        <div>
+                          <ArchiveItemDetail item={item} stageLabels={stageLabels} />
+                          {isAdmin && (
+                            <div className="px-3 py-2 bg-muted/40 border-t border-border">
+                              <Button
+                                variant="destructive"
+                                size="sm"
+                                className="w-full gap-1.5 text-xs h-8"
+                                onClick={() => handleDelete(item.id)}
+                              >
+                                <Trash2 className="h-3 w-3" />
+                                حذف السجل
+                              </Button>
+                            </div>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </div>
               </div>
-            </div>
-          ))}
-        </div>
+            ))}
+          </div>
+        )
       )}
     </div>
   );

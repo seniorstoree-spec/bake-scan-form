@@ -1,8 +1,9 @@
 import { QCRecord, Product } from "@/types";
 import { format, parseISO } from "date-fns";
 import { useState } from "react";
-import { ChevronDown, ChevronUp, ArrowUpDown } from "lucide-react";
+import { ChevronDown, ChevronUp, ArrowUpDown, AlertTriangle, User, Clock, Calendar } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 
 interface ReadingsDetailTableProps {
   records: QCRecord[];
@@ -89,6 +90,18 @@ export default function ReadingsDetailTable({ records, products, stageLabels }: 
         const isExpanded = expandedId === record.id;
         const range = product?.stages[record.stage];
 
+        // Compute out-of-range readings with deviation info
+        const oorReadings = range
+          ? record.readings
+              .map((r, idx) => {
+                const inRange = r.value >= range.min && r.value <= range.max;
+                if (inRange) return null;
+                const deviation = r.value < range.min ? r.value - range.min : r.value - range.max;
+                return { ...r, idx: idx + 1, deviation };
+              })
+              .filter((r): r is NonNullable<typeof r> => r !== null)
+          : [];
+
         return (
           <div key={record.id} className="rounded-lg border border-border bg-card overflow-hidden">
             <button
@@ -106,9 +119,80 @@ export default function ReadingsDetailTable({ records, products, stageLabels }: 
               <div className="flex items-center gap-2">
                 <div className="text-left">
                   <span className="text-xs font-bold text-foreground">{record.average}جم</span>
-                  <span className={`block text-[10px] font-bold ${record.outOfRange > 0 ? "text-destructive" : "text-success"}`}>
-                    {record.outOfRange > 0 ? `${record.outOfRange} خارج` : "مطابق"}
-                  </span>
+                  {record.outOfRange > 0 ? (
+                    <TooltipProvider delayDuration={100}>
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <span
+                            onClick={(e) => e.stopPropagation()}
+                            className="block text-[10px] font-bold text-destructive underline decoration-dotted cursor-help"
+                          >
+                            {record.outOfRange} خارج
+                          </span>
+                        </TooltipTrigger>
+                        <TooltipContent
+                          side="left"
+                          align="start"
+                          className="max-w-[320px] p-0 bg-card border-2 border-destructive/40 text-foreground shadow-xl"
+                        >
+                          <div className="px-3 py-2 border-b border-border bg-destructive/10 flex items-center gap-1.5">
+                            <AlertTriangle className="h-3.5 w-3.5 text-destructive" />
+                            <span className="text-xs font-bold text-destructive">
+                              {record.outOfRange} قراءة خارج النطاق
+                            </span>
+                          </div>
+                          <div className="px-3 py-2 space-y-1.5 text-[11px]">
+                            <div className="grid grid-cols-2 gap-1.5 pb-2 border-b border-border">
+                              <div className="flex items-center gap-1">
+                                <Calendar className="h-3 w-3 text-muted-foreground" />
+                                <span className="text-muted-foreground">التاريخ:</span>
+                                <span className="font-semibold">{format(parseISO(record.date), "dd/MM/yyyy")}</span>
+                              </div>
+                              <div className="flex items-center gap-1">
+                                <span className="text-muted-foreground">الوردية:</span>
+                                <span className="font-semibold">{record.shift}</span>
+                              </div>
+                              <div className="flex items-center gap-1 col-span-2">
+                                <User className="h-3 w-3 text-muted-foreground" />
+                                <span className="text-muted-foreground">المهندس:</span>
+                                <span className="font-semibold">{record.engineer || "—"}</span>
+                              </div>
+                              {range && (
+                                <div className="col-span-2 text-muted-foreground">
+                                  النطاق المسموح: <span className="font-semibold text-foreground">{range.min} – {range.max} جم</span>
+                                </div>
+                              )}
+                            </div>
+                            <div className="max-h-[200px] overflow-y-auto space-y-1">
+                              {oorReadings.map((r) => {
+                                const t = new Date(r.timestamp);
+                                const timeStr = isNaN(t.getTime()) ? "—" : format(t, "hh:mm:ss a");
+                                const dev = r.deviation;
+                                return (
+                                  <div
+                                    key={r.idx}
+                                    className="flex items-center justify-between gap-2 rounded bg-destructive/5 border border-destructive/20 px-2 py-1"
+                                  >
+                                    <span className="text-muted-foreground shrink-0">#{r.idx}</span>
+                                    <span className="font-mono font-bold text-destructive">{r.value} جم</span>
+                                    <span className="font-mono text-[10px] text-destructive/80">
+                                      ({dev > 0 ? "+" : ""}{Math.round(dev * 100) / 100})
+                                    </span>
+                                    <span className="flex items-center gap-0.5 text-[10px] text-muted-foreground">
+                                      <Clock className="h-2.5 w-2.5" />
+                                      {timeStr}
+                                    </span>
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          </div>
+                        </TooltipContent>
+                      </Tooltip>
+                    </TooltipProvider>
+                  ) : (
+                    <span className="block text-[10px] font-bold text-success">مطابق</span>
+                  )}
                 </div>
                 {isExpanded ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
               </div>
