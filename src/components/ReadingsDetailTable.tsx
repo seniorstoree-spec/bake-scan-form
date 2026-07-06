@@ -1,8 +1,9 @@
 import { QCRecord, Product } from "@/types";
 import { format, parseISO } from "date-fns";
 import { useState } from "react";
-import { ChevronDown, ChevronUp, ArrowUpDown } from "lucide-react";
+import { ChevronDown, ChevronUp, ArrowUpDown, AlertTriangle, User, Clock, Calendar } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 
 interface ReadingsDetailTableProps {
   records: QCRecord[];
