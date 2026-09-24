@@ -28,7 +28,7 @@ export default function DraftList({ drafts, products, stageLabels, activeDraftId
     <div className="space-y-2">
       {drafts.map((draft) => {
         const product = products.find((p) => p.id === draft.productId);
-        const stats = getDraftStats(draft);
+        const stats = getDraftStats(draft, products);
         const isActive = draft.id === activeDraftId;
 
         return (
