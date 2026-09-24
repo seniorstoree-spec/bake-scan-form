@@ -92,7 +92,7 @@ export default function DataEntryForm({
 
   const handleSubmit = () => {
     if (!activeDraft) return;
-    const stats = getDraftStats(activeDraft);
+    const stats = getDraftStats(activeDraft, products);
     if (stats.filledCount < 12) {
       toast.error(`أكمل جميع القراءات (${stats.filledCount}/12)`);
       return;
@@ -105,7 +105,7 @@ export default function DataEntryForm({
 
   const activeProduct = activeDraft ? products.find((p) => p.id === activeDraft.productId) : undefined;
   const activeRange = activeProduct?.stages[activeDraft?.stage ?? ""];
-  const activeStats = activeDraft ? getDraftStats(activeDraft) : null;
+  const activeStats = activeDraft ? getDraftStats(activeDraft, products) : null;
 
   return (
     <div className="space-y-5">
