@@ -25,6 +25,8 @@ interface StoredAuth {
   name: string;
 }
 
+const SHARED: StoredAuth = { email: USER_EMAIL, isDeveloper: false, name: "QC Team" };
+
 function readStored(): StoredAuth | null {
   try {
     const raw = localStorage.getItem(AUTH_KEY);
@@ -53,13 +55,13 @@ export function isDeveloperName(name?: string | null) {
 export function useTeamMember() {
   const [member, setMember] = useState<TeamMember | null>(() => {
     const s = readStored();
-    return s ? buildMember(s) : null;
+    return buildMember(s ?? SHARED);
   });
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     const s = readStored();
-    if (s && !member) setMember(buildMember(s));
+    if (s) setMember(buildMember(s));
   }, []);
 
   /** Sign in with the fixed email + password pairs */
@@ -68,7 +70,12 @@ export function useTeamMember() {
       const e = email.trim();
       const isUser = e.toLowerCase() === USER_EMAIL.toLowerCase() && password === USER_PASSWORD;
       const isDev = e.toLowerCase() === DEV_EMAIL.toLowerCase() && password === DEV_PASSWORD;
-      if (!isUser && !isDev) {
+      if (isUser) {
+        const m = buildMember(SHARED);
+        setMember(m);
+        return m;
+      }
+      if (!isDev) {
         throw new Error("بيانات الدخول غير صحيحة");
       }
       const stored: StoredAuth = {
@@ -86,10 +93,7 @@ export function useTeamMember() {
 
   const logout = useCallback(async () => {
     localStorage.removeItem(AUTH_KEY);
-    setMember(null);
-    try {
-      await supabase.auth.signOut();
-    } catch {}
+    setMember(buildMember(SHARED));
   }, []);
 
   const isDeveloper = !!member && member.id === "developer";
