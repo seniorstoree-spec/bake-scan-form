@@ -3,7 +3,7 @@
 ## Core
 Arabic RTL fully supported (Cairo font). Industrial utilitarian style (Deep Navy / Amber, high contrast, mobile-first).
 Supabase for DB, Realtime, Auth. No local storage. Use unique channel names for Realtime to prevent collisions.
-Login = name + password only (no email shown to users). Developer is "اسلام محمد" (isDeveloperName) — full access, cannot be deleted or have role changed (DB trigger). Shared Supabase Auth account (Qc.Team@elabdfoods.com) is used transparently behind the scenes only to satisfy RLS. Passwords stored in plain text on team_members.password by explicit user request — developer can view/reset them.
+Auth: no login page — app opens directly as shared "QC Team" (view/entry only). Only the admin panel needs login (eslam.kamel@elabdfoods.com) via the الأدمن button.
 Password reset: user submits request via Login → row in password_reset_requests + edge function `notify-password-reset` emails eslam.kamel@elabdfoods.com (Resend if configured). Developer resolves from UserManagement.
 
 ## Memories
