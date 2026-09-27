@@ -13,6 +13,7 @@ import WeeklyExport from "./WeeklyExport";
 import ErrorHeatmap from "./ErrorHeatmap";
 import OutOfRangeSummary from "./OutOfRangeSummary";
 import ReportPdfExport from "./ReportPdfExport";
+import AIDeviationAnalysis from "./AIDeviationAnalysis";
 
 type ReportTab = "details" | "chart" | "compare" | "shifts" | "heatmap";
 
@@ -199,6 +200,8 @@ export default function ReportsView({ records, products, stageLabels, filters, o
       )}
 
       <OutOfRangeSummary records={filteredRecords} products={products} />
+
+      <AIDeviationAnalysis records={records} products={products} stageLabels={stageLabels} />
 
       <ReportPdfExport records={filteredRecords} products={products} stageLabels={stageLabels} filters={filters} />
 
