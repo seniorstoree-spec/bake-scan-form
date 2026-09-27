@@ -1,5 +1,6 @@
 import { useState, useMemo, useCallback, useEffect } from "react";
-import { ClipboardList, BarChart3, PenLine, Package, FileText, Settings2, Archive, LogOut, Users, AlertTriangle } from "lucide-react";
+import { ClipboardList, BarChart3, PenLine, Package, FileText, Settings2, Archive, LogOut, Users, AlertTriangle, ShieldCheck } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 import { useDrafts } from "@/hooks/useDrafts";
 import { useRecords } from "@/hooks/useRecords";
 import { useProducts } from "@/hooks/useProducts";

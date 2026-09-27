@@ -8,26 +8,6 @@ import { supabase } from "@/integrations/supabase/client";
 import { useTeamMember } from "@/hooks/useTeamMember";
 import { toast } from "sonner";
 
-// Internal Supabase Auth account shared by all clients (transparent to users)
-const SHARED_EMAIL = "Qc.Team@elabdfoods.com";
-const SHARED_PASSWORD = "qc_4321";
-
-async function ensureSupabaseSession() {
-  const { data } = await supabase.auth.getSession();
-  if (data.session) return;
-  const { error } = await supabase.auth.signInWithPassword({
-    email: SHARED_EMAIL,
-    password: SHARED_PASSWORD,
-  });
-  if (error?.message?.includes("Invalid login")) {
-    await supabase.auth.signUp({
-      email: SHARED_EMAIL,
-      password: SHARED_PASSWORD,
-      options: { data: { full_name: "QC Team" } },
-    });
-    await supabase.auth.signInWithPassword({ email: SHARED_EMAIL, password: SHARED_PASSWORD });
-  }
-}
 
 export default function Login() {
   const [email, setEmail] = useState("");
