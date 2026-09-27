@@ -42,9 +42,10 @@ const Index = () => {
   const [alertedDrafts, setAlertedDrafts] = useState<Set<string>>(new Set());
 
   // Effective user info
+  const navigate = useNavigate();
+  void signOut;
   const userName = member?.name || "";
-  const effectiveRole = isDeveloper ? "admin" : (member?.role || "engineer");
-  const isAdmin = effectiveRole === "admin" || isDeveloper;
+  const isAdmin = isDeveloper;
   const mustChangePassword = !!member?.must_change_password && !isDeveloper;
 
   // Draft 1-hour alert
@@ -84,7 +85,6 @@ const Index = () => {
 
   const handleLogout = async () => {
     await memberLogout();
-    await signOut();
   };
 
   const allTabs: { key: Tab; label: string; icon: React.ReactNode; adminOnly?: boolean }[] = [
@@ -116,9 +116,16 @@ const Index = () => {
               {drafts.length} مسودة
             </span>
           )}
-          <button onClick={handleLogout} className="mr-auto text-primary-foreground/70 hover:text-primary-foreground">
-            <LogOut className="h-4 w-4" />
-          </button>
+          {isDeveloper ? (
+            <button onClick={handleLogout} title="خروج من لوحة الأدمن" className="mr-auto text-primary-foreground/70 hover:text-primary-foreground">
+              <LogOut className="h-4 w-4" />
+            </button>
+          ) : (
+            <button onClick={() => navigate("/login")} className="mr-auto flex items-center gap-1 text-[10px] font-semibold text-primary-foreground/70 hover:text-primary-foreground">
+              <ShieldCheck className="h-4 w-4" />
+              الأدمن
+            </button>
+          )}
         </div>
       </header>
 
