@@ -1,12 +1,15 @@
-import { Navigate } from "react-router-dom";
+import { useEffect } from "react";
 import { useAuth } from "@/hooks/useAuth";
-import { useTeamMember } from "@/hooks/useTeamMember";
+import { ensureSupabaseSession } from "@/lib/sharedSession";
 
 export default function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth();
-  const { member, memberLoading } = useTeamMember();
 
-  if (loading || memberLoading) {
+  useEffect(() => {
+    if (!loading && !user) void ensureSupabaseSession();
+  }, [loading, user]);
+
+  if (loading || !user) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background">
         <div className="text-center space-y-3">
@@ -15,10 +18,6 @@ export default function ProtectedRoute({ children }: { children: React.ReactNode
         </div>
       </div>
     );
-  }
-
-  if (!user || !member) {
-    return <Navigate to="/login" replace />;
   }
 
   return <>{children}</>;

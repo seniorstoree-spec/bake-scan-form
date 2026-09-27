@@ -4,41 +4,21 @@ import { ClipboardList, LogIn, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { supabase } from "@/integrations/supabase/client";
+import { ensureSupabaseSession } from "@/lib/sharedSession";
 import { useTeamMember } from "@/hooks/useTeamMember";
 import { toast } from "sonner";
 
-// Internal Supabase Auth account shared by all clients (transparent to users)
-const SHARED_EMAIL = "Qc.Team@elabdfoods.com";
-const SHARED_PASSWORD = "qc_4321";
-
-async function ensureSupabaseSession() {
-  const { data } = await supabase.auth.getSession();
-  if (data.session) return;
-  const { error } = await supabase.auth.signInWithPassword({
-    email: SHARED_EMAIL,
-    password: SHARED_PASSWORD,
-  });
-  if (error?.message?.includes("Invalid login")) {
-    await supabase.auth.signUp({
-      email: SHARED_EMAIL,
-      password: SHARED_PASSWORD,
-      options: { data: { full_name: "QC Team" } },
-    });
-    await supabase.auth.signInWithPassword({ email: SHARED_EMAIL, password: SHARED_PASSWORD });
-  }
-}
 
 export default function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
-  const { signInWithCredentials, member } = useTeamMember();
+  const { signInWithCredentials, isDeveloper } = useTeamMember();
   const navigate = useNavigate();
 
   useEffect(() => {
-    if (member) navigate("/", { replace: true });
-  }, [member, navigate]);
+    if (isDeveloper) navigate("/", { replace: true });
+  }, [isDeveloper, navigate]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -67,7 +47,7 @@ export default function Login() {
             <ClipboardList className="h-5 w-5 text-accent" />
             <span className="text-base font-bold">نظام مراقبة الجودة</span>
           </div>
-          <p className="text-sm text-muted-foreground">تسجيل الدخول</p>
+          <p className="text-sm text-muted-foreground">دخول لوحة الأدمن</p>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4 rounded-lg border border-border bg-card p-5">
