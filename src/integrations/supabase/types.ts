@@ -14,6 +14,42 @@ export type Database = {
   }
   public: {
     Tables: {
+      ai_analyses: {
+        Row: {
+          analyzed_by: string | null
+          created_at: string
+          date_from: string | null
+          date_to: string | null
+          deviations_count: number
+          id: string
+          product_id: string | null
+          product_name: string
+          result: string
+        }
+        Insert: {
+          analyzed_by?: string | null
+          created_at?: string
+          date_from?: string | null
+          date_to?: string | null
+          deviations_count?: number
+          id?: string
+          product_id?: string | null
+          product_name: string
+          result: string
+        }
+        Update: {
+          analyzed_by?: string | null
+          created_at?: string
+          date_from?: string | null
+          date_to?: string | null
+          deviations_count?: number
+          id?: string
+          product_id?: string | null
+          product_name?: string
+          result?: string
+        }
+        Relationships: []
+      }
       member_sessions: {
         Row: {
           id: string

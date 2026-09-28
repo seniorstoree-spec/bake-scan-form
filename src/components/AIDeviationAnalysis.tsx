@@ -7,6 +7,8 @@ import { Label } from "@/components/ui/label";
 import { Sparkles, Loader2, Square } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import AIAnalysisHistory, { useAIAnalyses } from "./AIAnalysisHistory";
+import { useTeamMember } from "@/hooks/useTeamMember";
 
 interface Props {
   records: QCRecord[];
@@ -21,6 +23,8 @@ export default function AIDeviationAnalysis({ records, products, stageLabels }: 
   const [result, setResult] = useState("");
   const [loading, setLoading] = useState(false);
   const abortRef = useRef<AbortController | null>(null);
+  const { items, reload } = useAIAnalyses();
+  const { member, isDeveloper } = useTeamMember();
 
   const deviations = useMemo(() => {
     const list: Record<string, unknown>[] = [];
@@ -117,6 +121,18 @@ export default function AIDeviationAnalysis({ records, products, stageLabels }: 
         }
       }
       if (!text) throw new Error("لم يُرجع النموذج أي نتيجة");
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const { error: saveErr } = await (supabase as any).from("ai_analyses").insert({
+        product_id: productId || null,
+        product_name: products.find((p) => p.id === productId)?.name || "كل الأصناف",
+        date_from: dateFrom || null,
+        date_to: dateTo || null,
+        deviations_count: deviations.length,
+        result: text,
+        analyzed_by: member?.name ?? null,
+      });
+      if (saveErr) toast.error("تم التحليل لكن تعذر حفظه في السجل");
+      else { toast.success("تم حفظ التحليل في السجل"); reload(); }
     } catch (e) {
       if (!(e instanceof DOMException && e.name === "AbortError")) {
         toast.error(e instanceof Error ? e.message : "فشل التحليل");
@@ -172,6 +188,7 @@ export default function AIDeviationAnalysis({ records, products, stageLabels }: 
           <ReactMarkdownLite text={result} />
         </div>
       )}
+      <AIAnalysisHistory items={items} reload={reload} canDelete={isDeveloper} />
     </div>
   );
 }
