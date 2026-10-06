@@ -13,7 +13,7 @@ export default function ErrorHeatmap({ records, products }: ErrorHeatmapProps) {
     hours.forEach((h) => { hourStats[h] = { total: 0, errors: 0 }; });
 
     records.forEach((r) => {
-      const range = products.find((p) => p.id === r.productId)?.stages[r.stage];
+      const range = products.find((p) => p.id === r.productId)?.stages?.[r.stage];
       (r.readings || []).forEach((rd) => {
         const d = new Date(rd?.timestamp as string);
         const v = Number(rd?.value);
