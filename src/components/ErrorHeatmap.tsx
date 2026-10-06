@@ -14,12 +14,13 @@ export default function ErrorHeatmap({ records, products }: ErrorHeatmapProps) {
 
     records.forEach((r) => {
       const range = products.find((p) => p.id === r.productId)?.stages[r.stage];
-      r.readings.forEach((rd) => {
-        const d = new Date(rd.timestamp);
-        if (isNaN(d.getTime())) return;
+      (r.readings || []).forEach((rd) => {
+        const d = new Date(rd?.timestamp as string);
+        const v = Number(rd?.value);
+        if (isNaN(d.getTime()) || !Number.isFinite(v)) return;
         const h = d.getHours();
         hourStats[h].total++;
-        if (range && (rd.value < range.min || rd.value > range.max)) {
+        if (range && (v < range.min || v > range.max)) {
           hourStats[h].errors++;
         }
       });
