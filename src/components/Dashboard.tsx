@@ -77,7 +77,7 @@ export default function Dashboard({ records, products, stageLabels, onNavigateTo
   const handleCardClick = (type: string) => {
     const base: Partial<ReportFilters> = hasActiveFilters
       ? { ...filters }
-      : { dateFrom: todayStr, dateTo: todayStr };
+      : { dateFrom: dayLabel || todayStr, dateTo: dayLabel || todayStr };
 
     switch (type) {
       case "operations":
@@ -107,7 +107,7 @@ export default function Dashboard({ records, products, stageLabels, onNavigateTo
     <div className="space-y-5">
       <div className="flex items-center justify-between">
         <h2 className="text-sm font-bold text-muted-foreground">
-          {hasActiveFilters ? "نتائج الفلترة" : "ملخص اليوم"}
+          {hasActiveFilters ? "نتائج الفلترة" : dayLabel ? `آخر يوم مسجل: ${dayLabel}` : "ملخص اليوم"}
         </h2>
         <button
           onClick={() => setShowFilters(!showFilters)}
