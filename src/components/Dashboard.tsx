@@ -31,14 +31,9 @@ export default function Dashboard({ records, products, stageLabels, onNavigateTo
       if (filters.productId && r.productId !== filters.productId) return false;
       if (filters.stage && r.stage !== filters.stage) return false;
       if (filters.shift && r.shift !== filters.shift) return false;
-      if (filters.dateFrom) {
-        const recordDate = r.date.slice(0, 10);
-        if (recordDate < filters.dateFrom) return false;
-      }
-      if (filters.dateTo) {
-        const recordDate = r.date.slice(0, 10);
-        if (recordDate > filters.dateTo) return false;
-      }
+      const recordDate = (r.submittedAt || r.date || "").slice(0, 10);
+      if (filters.dateFrom && recordDate < filters.dateFrom) return false;
+      if (filters.dateTo && recordDate > filters.dateTo) return false;
       return true;
     });
   }, [records, filters]);
@@ -47,13 +42,24 @@ export default function Dashboard({ records, products, stageLabels, onNavigateTo
 
   const todayStr = format(new Date(), "yyyy-MM-dd");
 
-  const displayRecords = hasActiveFilters ? filteredRecords : records.filter((r) => {
-    try {
-      return isToday(parseISO(r.submittedAt));
-    } catch {
-      return false;
-    }
-  });
+  // Records of today; if nothing was logged today, fall back to the latest day that has data
+  const { dayRecords, dayLabel } = useMemo(() => {
+    const dayOf = (r: QCRecord) => {
+      try {
+        const d = parseISO(r.submittedAt || r.date);
+        return isNaN(d.getTime()) ? "" : format(d, "yyyy-MM-dd");
+      } catch {
+        return "";
+      }
+    };
+    const today = records.filter((r) => dayOf(r) === todayStr);
+    if (today.length > 0) return { dayRecords: today, dayLabel: null as string | null };
+    const latest = records.map(dayOf).filter(Boolean).sort().pop();
+    if (!latest) return { dayRecords: [] as QCRecord[], dayLabel: null as string | null };
+    return { dayRecords: records.filter((r) => dayOf(r) === latest), dayLabel: latest };
+  }, [records, todayStr]);
+
+  const displayRecords = hasActiveFilters ? filteredRecords : dayRecords;
 
   const totalReadings = displayRecords.reduce((sum, r) => sum + r.readings.length, 0);
   const outOfRangeReadings = displayRecords.reduce((sum, r) => sum + (isNaN(r.outOfRange) ? 0 : r.outOfRange), 0);
@@ -71,7 +77,7 @@ export default function Dashboard({ records, products, stageLabels, onNavigateTo
   const handleCardClick = (type: string) => {
     const base: Partial<ReportFilters> = hasActiveFilters
       ? { ...filters }
-      : { dateFrom: todayStr, dateTo: todayStr };
+      : { dateFrom: dayLabel || todayStr, dateTo: dayLabel || todayStr };
 
     switch (type) {
       case "operations":
@@ -101,7 +107,7 @@ export default function Dashboard({ records, products, stageLabels, onNavigateTo
     <div className="space-y-5">
       <div className="flex items-center justify-between">
         <h2 className="text-sm font-bold text-muted-foreground">
-          {hasActiveFilters ? "نتائج الفلترة" : "ملخص اليوم"}
+          {hasActiveFilters ? "نتائج الفلترة" : dayLabel ? `آخر يوم مسجل: ${dayLabel}` : "ملخص اليوم"}
         </h2>
         <button
           onClick={() => setShowFilters(!showFilters)}

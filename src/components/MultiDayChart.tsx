@@ -14,23 +14,29 @@ interface MultiDayChartProps {
 
 export default function MultiDayChart({ records }: MultiDayChartProps) {
   const { data, dates } = useMemo(() => {
-    const groups: Record<string, number[]> = {};
+    const groups: Record<string, { sort: string; values: number[] }> = {};
 
     records.forEach((r) => {
-      const dateKey = format(parseISO(r.date), "dd/MM");
-      if (!groups[dateKey]) groups[dateKey] = [];
-      r.readings.forEach((reading) => {
-        groups[dateKey].push(reading.value);
+      const raw = (r.date || r.submittedAt || "").slice(0, 10);
+      const parsed = raw ? parseISO(raw) : null;
+      if (!parsed || isNaN(parsed.getTime())) return; // invalid date would crash format()
+      const dateKey = format(parsed, "dd/MM/yy");
+      if (!groups[dateKey]) groups[dateKey] = { sort: raw, values: [] };
+      (r.readings || []).forEach((reading) => {
+        const v = Number(reading?.value);
+        if (Number.isFinite(v)) groups[dateKey].values.push(v);
       });
     });
 
-    const dates = Object.keys(groups);
-    const maxLen = Math.max(...dates.map((d) => groups[d].length), 0);
+    const dates = Object.keys(groups)
+      .filter((d) => groups[d].values.length > 0)
+      .sort((a, b) => groups[a].sort.localeCompare(groups[b].sort));
+    const maxLen = Math.max(...dates.map((d) => groups[d].values.length), 0);
 
     const data = Array.from({ length: maxLen }, (_, i) => {
-      const point: Record<string, any> = { index: i + 1 };
+      const point: Record<string, number | null> = { index: i + 1 };
       dates.forEach((date) => {
-        point[date] = groups[date][i] ?? null;
+        point[date] = groups[date].values[i] ?? null;
       });
       return point;
     });
@@ -49,10 +55,11 @@ export default function MultiDayChart({ records }: MultiDayChartProps) {
   return (
     <div className="space-y-2">
       <h3 className="text-sm font-bold text-muted-foreground">مقارنة الأيام</h3>
-      <ResponsiveContainer width="100%" height={280}>
+      <div className="h-[280px] w-full" dir="ltr">
+      <ResponsiveContainer width="100%" height="100%">
         <LineChart data={data} margin={{ top: 10, right: 10, left: -10, bottom: 0 }}>
           <CartesianGrid strokeDasharray="3 3" opacity={0.3} />
-          <XAxis dataKey="index" tick={{ fontSize: 10 }} label={{ value: "رقم القراءة", fontSize: 10, position: "bottom" }} />
+          <XAxis dataKey="index" tick={{ fontSize: 10 }} />
           <YAxis tick={{ fontSize: 10 }} />
           <Tooltip contentStyle={{ fontSize: 12, direction: "rtl" }} />
           <Legend wrapperStyle={{ fontSize: 11 }} />
@@ -62,13 +69,16 @@ export default function MultiDayChart({ records }: MultiDayChartProps) {
               type="monotone"
               dataKey={date}
               stroke={COLORS[i % COLORS.length]}
-              strokeWidth={2}
-              dot={{ r: 3 }}
+              strokeWidth={dates.length > 15 ? 1 : 2}
+              dot={dates.length > 15 ? false : { r: 3 }}
+              isAnimationActive={dates.length <= 15}
               connectNulls
             />
           ))}
         </LineChart>
       </ResponsiveContainer>
+      </div>
+      <p className="text-center text-[10px] text-muted-foreground">المحور الأفقي: رقم القراءة</p>
     </div>
   );
 }
