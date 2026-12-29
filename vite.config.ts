@@ -23,8 +23,9 @@ export default defineConfig(({ mode }) => ({
     rollupOptions: {
       output: {
         // Keep the framework and the data client in their own long-lived chunks so a
-        // new build does not force a phone to download them again, and so the app
-        // code stays small.
+        // new build does not force a phone to download them again. Everything else
+        // (charts included) stays with the screen that imports it, so opening the
+        // app never pulls the report libraries.
         manualChunks(id: string) {
           if (!id.includes("node_modules")) return;
           if (id.includes("/@supabase/") || id.includes("iceberg-js")) return "vendor-supabase";
@@ -37,7 +38,6 @@ export default defineConfig(({ mode }) => ({
           ) {
             return "vendor-react";
           }
-          if (id.includes("/recharts/") || id.includes("/d3-")) return "vendor-charts";
           return;
         },
       },
