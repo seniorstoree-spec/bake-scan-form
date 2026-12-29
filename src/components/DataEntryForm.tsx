@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import { format } from "date-fns";
 import { CalendarIcon, Plus, Search, Check, ChevronsUpDown } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -11,9 +11,9 @@ import {
   CommandInput,
   CommandItem,
   CommandList,
-} from "@/components/ui/command";
+} from "@/components/ui/command-lazy";
 import { Label } from "@/components/ui/label";
-import { Calendar } from "@/components/ui/calendar";
+import { Calendar } from "@/components/ui/calendar-lazy";
 import {
   Popover,
   PopoverContent,
@@ -126,13 +126,15 @@ export default function DataEntryForm({
                 </Button>
               </PopoverTrigger>
               <PopoverContent className="w-auto p-0" align="start">
-                <Calendar
-                  mode="single"
-                  selected={newDate}
-                  onSelect={(d) => d && setNewDate(d)}
-                  initialFocus
-                  className="p-3 pointer-events-auto"
-                />
+                <Suspense fallback={<div className="p-3 text-xs text-muted-foreground">جاري التحميل...</div>}>
+                  <Calendar
+                    mode="single"
+                    selected={newDate}
+                    onSelect={(d) => d && setNewDate(d)}
+                    initialFocus
+                    className="p-3 pointer-events-auto"
+                  />
+                </Suspense>
               </PopoverContent>
             </Popover>
           </div>
@@ -179,6 +181,7 @@ export default function DataEntryForm({
                 </Button>
               </PopoverTrigger>
               <PopoverContent className="w-[--radix-popover-trigger-width] p-0" align="start">
+                <Suspense fallback={<div className="p-3 text-xs text-muted-foreground">جاري التحميل...</div>}>
                 <Command>
                   <CommandInput placeholder="ابحث عن صنف..." />
                   <CommandList>
@@ -205,6 +208,7 @@ export default function DataEntryForm({
                     </CommandGroup>
                   </CommandList>
                 </Command>
+                </Suspense>
               </PopoverContent>
             </Popover>
           </div>
