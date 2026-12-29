@@ -1,4 +1,4 @@
-import { useState, useMemo, useCallback, useEffect } from "react";
+import { lazy, Suspense, useState, useMemo, useCallback, useEffect } from "react";
 import { ClipboardList, BarChart3, PenLine, Package, FileText, Settings2, Archive, LogOut, Users, AlertTriangle, ShieldCheck } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useDrafts } from "@/hooks/useDrafts";
@@ -8,16 +8,17 @@ import { useStages } from "@/hooks/useStages";
 import { useAuth } from "@/hooks/useAuth";
 import { useTeamMember } from "@/hooks/useTeamMember";
 import DataEntryForm from "@/components/DataEntryForm";
-import Dashboard from "@/components/Dashboard";
-import ProductManagement from "@/components/ProductManagement";
-import ReportsView from "@/components/ReportsView";
-import StageManagement from "@/components/StageManagement";
-import ProductionArchive from "@/components/ProductionArchive";
-import UserManagement from "@/components/UserManagement";
 import ChangePasswordDialog from "@/components/ChangePasswordDialog";
 import { cn } from "@/lib/utils";
 import { ReportFilters } from "@/types";
 import { toast } from "sonner";
+
+const Dashboard = lazy(() => import("@/components/Dashboard"));
+const ProductManagement = lazy(() => import("@/components/ProductManagement"));
+const ReportsView = lazy(() => import("@/components/ReportsView"));
+const StageManagement = lazy(() => import("@/components/StageManagement"));
+const ProductionArchive = lazy(() => import("@/components/ProductionArchive"));
+const UserManagement = lazy(() => import("@/components/UserManagement"));
 
 type Tab = "entry" | "products" | "reports" | "dashboard" | "stages" | "archive" | "users";
 
@@ -37,7 +38,7 @@ const Index = () => {
   const [tab, setTab] = useState<Tab>("entry");
   const [reportFilters, setReportFilters] = useState<ReportFilters>(defaultFilters);
   const { drafts, createDraft, updateReading, updateDraftMeta, deleteDraft } = useDrafts();
-  const { records, submitDraft } = useRecords();
+  const { records, submitDraft } = useRecords(tab === "reports" || tab === "dashboard");
   const { products, addProduct, updateProduct, deleteProduct } = useProducts();
   const { stages, addStage, updateStage, deleteStage, getStageLabel } = useStages();
   const [alertedDrafts, setAlertedDrafts] = useState<Set<string>>(new Set());
@@ -151,6 +152,7 @@ const Index = () => {
       </div>
 
       <main className="mx-auto max-w-lg px-4 py-5">
+        <Suspense fallback={<div className="py-8 text-center text-sm text-muted-foreground">جاري تحميل القسم...</div>}>
         {activeTab === "entry" ? (
           <DataEntryForm
             products={products}
@@ -198,6 +200,7 @@ const Index = () => {
             onNavigateToReports={navigateToReports}
           />
         )}
+        </Suspense>
       </main>
       <ChangePasswordDialog open={mustChangePassword} onSubmit={changeOwnPassword} />
     </div>

@@ -2,15 +2,19 @@ import { Product, StageRange } from "@/types";
 import { supabase } from "@/integrations/supabase/client";
 
 export async function fetchProducts(): Promise<Product[]> {
-  const { data: productsData, error: pErr } = await supabase
-    .from("products")
-    .select("id, name, created_at")
-    .order("created_at", { ascending: true });
+  const [
+    { data: productsData, error: pErr },
+    { data: psData, error: psErr },
+  ] = await Promise.all([
+    supabase
+      .from("products")
+      .select("id, name, created_at")
+      .order("created_at", { ascending: true }),
+    supabase
+      .from("product_stages")
+      .select("product_id, stage_id, min_weight, max_weight, stages(name)"),
+  ]);
   if (pErr) throw pErr;
-
-  const { data: psData, error: psErr } = await supabase
-    .from("product_stages")
-    .select("product_id, stage_id, min_weight, max_weight, stages(name)");
   if (psErr) throw psErr;
 
   const products: Product[] = (productsData || []).map((p: any) => {

@@ -2,12 +2,17 @@ import { useState, useCallback, useEffect } from "react";
 import { QCRecord, QCReadingEntry, Draft, Product, ShiftType } from "@/types";
 import { supabase } from "@/integrations/supabase/client";
 
-export function useRecords() {
+export function useRecords(enabled = true) {
   const [records, setRecords] = useState<QCRecord[]>([]);
   const [loading, setLoading] = useState(true);
 
   // Load records from production_archive
   useEffect(() => {
+    if (!enabled) {
+      setLoading(false);
+      return;
+    }
+
     let cancelled = false;
 
     async function fetchRecords() {
@@ -76,7 +81,7 @@ export function useRecords() {
       cancelled = true;
       supabase.removeChannel(channel);
     };
-  }, []);
+  }, [enabled]);
 
   const submitDraft = useCallback((draft: Draft, products?: Product[]): QCRecord | null => {
     const filledEntries = draft.readings.filter(
