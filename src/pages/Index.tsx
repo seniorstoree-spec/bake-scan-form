@@ -5,7 +5,6 @@ import { useDrafts } from "@/hooks/useDrafts";
 import { useRecords } from "@/hooks/useRecords";
 import { useProducts } from "@/hooks/useProducts";
 import { useStages } from "@/hooks/useStages";
-import { useAuth } from "@/hooks/useAuth";
 import { useTeamMember } from "@/hooks/useTeamMember";
 import DataEntryForm from "@/components/DataEntryForm";
 import ChangePasswordDialog from "@/components/ChangePasswordDialog";
@@ -33,7 +32,6 @@ const defaultFilters: ReportFilters = {
 const DRAFT_ALERT_MS = 60 * 60 * 1000; // 1 hour
 
 const Index = () => {
-  const { signOut } = useAuth();
   const { member, logout: memberLogout, isDeveloper, changeOwnPassword } = useTeamMember();
   const [tab, setTab] = useState<Tab>("entry");
   const [reportFilters, setReportFilters] = useState<ReportFilters>(defaultFilters);
@@ -45,7 +43,6 @@ const Index = () => {
 
   // Effective user info
   const navigate = useNavigate();
-  void signOut;
   const userName = member?.name || "";
   const isAdmin = isDeveloper;
   const mustChangePassword = !!member?.must_change_password && !isDeveloper;

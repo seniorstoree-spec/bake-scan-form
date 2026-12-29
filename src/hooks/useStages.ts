@@ -3,8 +3,27 @@ import { Stage } from "@/types";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 
+const CACHE_KEY = "qc_cache_stages";
+
+// Last loaded list, shown immediately while fresh data is fetched
+function readCache(): Stage[] {
+  try {
+    return JSON.parse(localStorage.getItem(CACHE_KEY) || "[]");
+  } catch {
+    return [];
+  }
+}
+
+function writeCache(data: Stage[]) {
+  try {
+    localStorage.setItem(CACHE_KEY, JSON.stringify(data));
+  } catch {
+    // storage full or blocked: caching is optional
+  }
+}
+
 export function useStages() {
-  const [stages, setStages] = useState<Stage[]>([]);
+  const [stages, setStages] = useState<Stage[]>(readCache);
   const [loading, setLoading] = useState(true);
 
   const loadStages = useCallback(async () => {
@@ -14,14 +33,14 @@ export function useStages() {
         .select("*")
         .order("sort_order", { ascending: true });
       if (error) throw error;
-      setStages(
-        (data || []).map((r: any) => ({
+      const list = (data || []).map((r: any) => ({
           id: r.id,
           name: r.name,
           label: r.label,
           sortOrder: r.sort_order,
-        }))
-      );
+        }));
+      setStages(list);
+      writeCache(list);
     } catch (err) {
       console.error("Failed to load stages:", err);
       toast.error("فشل تحميل المراحل");
