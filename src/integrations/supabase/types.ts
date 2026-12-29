@@ -10,7 +10,7 @@ export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "14.5"
+    PostgrestVersion: "14.4"
   }
   public: {
     Tables: {
@@ -26,6 +26,7 @@ export type Database = {
           product_name: string
           result: string
         }
+        ComputedFields: never
         Insert: {
           analyzed_by?: string | null
           created_at?: string
@@ -57,6 +58,7 @@ export type Database = {
           logout_at: string | null
           member_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           login_at?: string
@@ -88,6 +90,7 @@ export type Database = {
           resolved_at: string | null
           status: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -115,6 +118,7 @@ export type Database = {
           product_id: string
           stage_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -165,6 +169,7 @@ export type Database = {
           shift: string
           stage: string | null
         }
+        ComputedFields: never
         Insert: {
           average?: number | null
           created_at?: string
@@ -212,6 +217,7 @@ export type Database = {
           stage_final_min: number | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -244,6 +250,7 @@ export type Database = {
           full_name: string | null
           id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           full_name?: string | null
@@ -264,6 +271,7 @@ export type Database = {
           name: string
           sort_order: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -290,6 +298,7 @@ export type Database = {
           password: string
           role: Database["public"]["Enums"]["app_role"]
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -316,6 +325,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
