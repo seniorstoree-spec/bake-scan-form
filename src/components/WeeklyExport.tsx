@@ -3,7 +3,6 @@ import { Button } from "@/components/ui/button";
 import { Download } from "lucide-react";
 import { format, parseISO } from "date-fns";
 import { toast } from "sonner";
-import * as XLSX from "xlsx";
 
 interface WeeklyExportProps {
   records: QCRecord[];
@@ -12,7 +11,7 @@ interface WeeklyExportProps {
 }
 
 export default function WeeklyExport({ records, products, stageLabels }: WeeklyExportProps) {
-  const exportExcel = () => {
+  const exportExcel = async () => {
     if (records.length === 0) {
       toast.error("لا توجد بيانات للتصدير");
       return;
@@ -36,6 +35,8 @@ export default function WeeklyExport({ records, products, stageLabels }: WeeklyE
       };
     });
 
+    // xlsx is a large library; it is fetched only when the export button is used.
+    const XLSX = await import("xlsx");
     const ws = XLSX.utils.json_to_sheet(rows);
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, "تقرير الجودة");
