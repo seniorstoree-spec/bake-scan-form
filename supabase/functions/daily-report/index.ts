@@ -11,6 +11,9 @@ const RECIPIENTS = [
   "mahmoud.sayed@elabdfoods.com",
 ];
 
+// Must be an address on a domain verified in the Resend account.
+const DEFAULT_FROM = "onboarding@resend.dev";
+
 serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
@@ -131,21 +134,76 @@ serve(async (req) => {
 </html>`;
 
     console.log(`Daily report generated for ${reportDate} (yesterday)`);
-    console.log(`Recipients: ${RECIPIENTS.join(", ")}`);
+
+    const resendKey = (Deno.env.get("RESEND_API_KEY") ?? "").trim();
+    const from = (Deno.env.get("RESEND_FROM") ?? "").trim() || DEFAULT_FROM;
+
+    if (!resendKey) {
+      console.error("RESEND_API_KEY is not set - daily report not sent");
+      return new Response(
+        JSON.stringify({
+          success: false,
+          reportDate,
+          recipients: RECIPIENTS,
+          emailSent: false,
+          error:
+            "التقرير اتولد لكن ما اتبعتش: مفتاح RESEND_API_KEY غير مضبوط على السيرفر",
+          productsCount: products?.length ?? 0,
+          stagesCount: stages?.length ?? 0,
+        }),
+        { headers: { ...corsHeaders, "Content-Type": "application/json" }, status: 503 }
+      );
+    }
+
+    const sent: string[] = [];
+    const failed: { to: string; error: string }[] = [];
+    for (const to of RECIPIENTS) {
+      try {
+        const r = await fetch("https://api.resend.com/emails", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${resendKey}`,
+          },
+          body: JSON.stringify({
+            from,
+            to: [to],
+            subject: `تقرير جودة الإنتاج اليومي - ${reportDate}`,
+            html: htmlBody,
+          }),
+        });
+        if (r.ok) {
+          sent.push(to);
+        } else {
+          const body = await r.text();
+          failed.push({ to, error: `${r.status}: ${body.slice(0, 200)}` });
+          console.error("Resend error", to, r.status, body.slice(0, 500));
+        }
+      } catch (e) {
+        const msg = e instanceof Error ? e.message : String(e);
+        failed.push({ to, error: msg });
+        console.error("Resend request failed", to, msg);
+      }
+    }
 
     return new Response(
       JSON.stringify({
-        success: true,
+        success: failed.length === 0,
         reportDate,
         recipients: RECIPIENTS,
+        emailSent: sent.length > 0,
+        sentTo: sent,
+        ...(failed.length ? { failed } : {}),
         productsCount: products?.length ?? 0,
         stagesCount: stages?.length ?? 0,
-        message: "تم إنشاء التقرير اليومي - يغطي بيانات اليوم السابق",
-        html: htmlBody,
+        message:
+          failed.length === 0
+            ? "تم إنشاء التقرير اليومي وإرساله"
+            : `تم إنشاء التقرير، لكن فشل الإرسال إلى ${failed.length} من ${RECIPIENTS.length}`,
       }),
       {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
-        status: 200,
+        status: failed.length === 0 ? 200 : 502,
       }
     );
   } catch (error) {

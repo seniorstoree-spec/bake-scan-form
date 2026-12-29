@@ -108,7 +108,7 @@ export default function ProductManagement({ products, stages, stageLabels, onAdd
     return true;
   };
 
-  const handleSave = () => {
+  const handleSave = async () => {
     if (!validate()) return;
     const productStages: Record<string, StageRange> = {};
     for (const s of stages) {
@@ -121,21 +121,32 @@ export default function ProductManagement({ products, stages, stageLabels, onAdd
       name: form.name.trim(),
       stages: productStages,
     };
-    if (editingId) {
-      onUpdate(editingId, product);
-      toast.success("تم تعديل الصنف");
-    } else {
-      onAdd(product);
-      toast.success("تم إضافة الصنف");
+    try {
+      if (editingId) {
+        await onUpdate(editingId, product);
+        toast.success("تم تعديل الصنف");
+      } else {
+        await onAdd(product);
+        toast.success("تم إضافة الصنف");
+      }
+      setDialogOpen(false);
+    } catch (err) {
+      toast.error(
+        "تعذر الحفظ: " + (err instanceof Error && err.message ? err.message : "خطأ غير معروف")
+      );
     }
-    setDialogOpen(false);
   };
 
-  const handleDelete = () => {
-    if (deleteId) {
-      onDelete(deleteId);
+  const handleDelete = async () => {
+    if (!deleteId) return;
+    try {
+      await onDelete(deleteId);
       toast.success("تم حذف الصنف");
       setDeleteId(null);
+    } catch (err) {
+      toast.error(
+        "تعذر الحذف: " + (err instanceof Error && err.message ? err.message : "خطأ غير معروف")
+      );
     }
   };
 
@@ -151,7 +162,7 @@ export default function ProductManagement({ products, stages, stageLabels, onAdd
           قائمة الأصناف ({products.length})
         </h2>
         <Button onClick={openAdd} size="sm" className="font-semibold">
-          <Plus className="ml-1 h-4 w-4" />
+          <Plus className="ms-1 h-4 w-4" />
           إضافة صنف
         </Button>
       </div>

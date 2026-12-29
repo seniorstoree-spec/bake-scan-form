@@ -94,11 +94,11 @@ export default function WeeklyExport({ records, products, stageLabels }: WeeklyE
   return (
     <div className="flex gap-2">
       <Button onClick={exportExcel} variant="outline" className="flex-1 h-10 text-sm">
-        <Download className="h-4 w-4 ml-1" />
+        <Download className="h-4 w-4 ms-1" />
         Excel
       </Button>
       <Button onClick={exportPDF} variant="outline" className="flex-1 h-10 text-sm">
-        <Download className="h-4 w-4 ml-1" />
+        <Download className="h-4 w-4 ms-1" />
         PDF
       </Button>
     </div>

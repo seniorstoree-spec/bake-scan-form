@@ -97,7 +97,7 @@ export default function StageManagement({ stages, onAdd, onUpdate, onDelete }: S
           المراحل ({stages.length})
         </h2>
         <Button onClick={openAdd} size="sm" className="font-semibold">
-          <Plus className="ml-1 h-4 w-4" />
+          <Plus className="ms-1 h-4 w-4" />
           إضافة مرحلة
         </Button>
       </div>

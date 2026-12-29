@@ -41,7 +41,7 @@ export default function SavedReportsPanel({
           maxLength={50}
         />
         <Button onClick={handleSave} size="sm" className="h-9 shrink-0">
-          <BookmarkPlus className="h-3.5 w-3.5 ml-1" />
+          <BookmarkPlus className="h-3.5 w-3.5 ms-1" />
           حفظ
         </Button>
       </div>

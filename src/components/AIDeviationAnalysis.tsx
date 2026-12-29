@@ -30,7 +30,7 @@ export default function AIDeviationAnalysis({ records, products, stageLabels }: 
     const list: Record<string, unknown>[] = [];
     records.forEach((r) => {
       if (productId && r.productId !== productId) return;
-      const d = (r.submittedAt || r.date || "").slice(0, 10);
+      const d = (r.date || r.submittedAt || "").slice(0, 10);
       if (dateFrom && d < dateFrom) return;
       if (dateTo && d > dateTo) return;
       const product = products.find((p) => p.id === r.productId);

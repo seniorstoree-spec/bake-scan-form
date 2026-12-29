@@ -22,6 +22,10 @@ export interface ArchiveEntry {
   created_at: string;
 }
 
+// PostgREST caps a response at 1000 rows unless a range is requested.
+const ARCHIVE_LIMIT = 2000;
+const REFETCH_DEBOUNCE_MS = 1500;
+
 export function useProductionArchive() {
   const [entries, setEntries] = useState<ArchiveEntry[]>([]);
   const [loading, setLoading] = useState(true);
@@ -32,7 +36,8 @@ export function useProductionArchive() {
       .from("production_archive")
       .select("*")
       .order("production_date", { ascending: false })
-      .order("shift", { ascending: true });
+      .order("shift", { ascending: true })
+      .limit(ARCHIVE_LIMIT);
 
     if (!error && data) {
       setEntries(data.map((d: any) => ({
@@ -46,14 +51,19 @@ export function useProductionArchive() {
   useEffect(() => {
     fetchEntries();
 
+    let refetchTimer: ReturnType<typeof setTimeout> | undefined;
     const channel = supabase
       .channel("production_archive_changes")
       .on("postgres_changes", { event: "*", schema: "public", table: "production_archive" }, () => {
-        fetchEntries();
+        if (refetchTimer) clearTimeout(refetchTimer);
+        refetchTimer = setTimeout(() => void fetchEntries(), REFETCH_DEBOUNCE_MS);
       })
       .subscribe();
 
-    return () => { supabase.removeChannel(channel); };
+    return () => {
+      if (refetchTimer) clearTimeout(refetchTimer);
+      supabase.removeChannel(channel);
+    };
   }, [fetchEntries]);
 
   return { entries, loading };

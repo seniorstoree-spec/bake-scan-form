@@ -38,7 +38,7 @@ export default function DraftList({ drafts, products, stageLabels, activeDraftId
             role="button"
             tabIndex={0}
             className={cn(
-              "w-full rounded-lg border p-3 text-right transition-colors cursor-pointer",
+              "w-full rounded-lg border p-3 text-end transition-colors cursor-pointer",
               isActive
                 ? "border-accent bg-accent/10"
                 : "border-border bg-card hover:border-accent/50"

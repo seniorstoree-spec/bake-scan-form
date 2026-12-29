@@ -199,7 +199,7 @@ export default function UserManagement() {
               onClick={() => setShowSessions(!showSessions)}
               className="h-8 text-xs"
             >
-              <Clock className="h-3.5 w-3.5 ml-1" />
+              <Clock className="h-3.5 w-3.5 ms-1" />
               الجلسات
             </Button>
           )}
@@ -209,7 +209,7 @@ export default function UserManagement() {
             onClick={() => setShowAddForm(!showAddForm)}
             className="h-8 text-xs"
           >
-            <UserPlus className="h-3.5 w-3.5 ml-1" />
+            <UserPlus className="h-3.5 w-3.5 ms-1" />
             {showAddForm ? "إلغاء" : "إضافة عضو"}
           </Button>
         </div>
@@ -227,7 +227,7 @@ export default function UserManagement() {
               <div key={r.id} className="flex items-center justify-between text-[11px] bg-card rounded p-2">
                 <div>
                   <span className="font-semibold">{r.member_name}</span>
-                  <span className="text-muted-foreground mr-2">
+                  <span className="text-muted-foreground me-2">
                     {format(new Date(r.created_at), "MM/dd HH:mm")}
                   </span>
                 </div>

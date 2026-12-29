@@ -1,4 +1,4 @@
-import { useRef, memo } from "react";
+import { useRef, useState, memo } from "react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
@@ -13,17 +13,37 @@ interface ReadingsGridProps {
 
 function ReadingsGridInner({ readings, range, onReadingChange }: ReadingsGridProps) {
   const refs = useRef<(HTMLInputElement | null)[]>([]);
+  // The field keeps its own text while it is being typed. Without this the value
+  // was re-rendered as String(parseFloat(raw)) on every keystroke, which erased
+  // the decimal point: "45.5" turned into "455".
+  const [typing, setTyping] = useState<Record<number, string>>({});
 
   const handleChange = (index: number, raw: string) => {
+    if (raw !== "" && !/^\d*\.?\d*$/.test(raw)) return;
+    setTyping((prev) => ({ ...prev, [index]: raw }));
     if (raw === "") {
       onReadingChange(index, null);
       return;
     }
-    if (!/^\d*\.?\d*$/.test(raw)) return;
     const num = parseFloat(raw);
     if (!isNaN(num)) {
       onReadingChange(index, num);
     }
+  };
+
+  const commitTyping = (index: number) => {
+    setTyping((prev) => {
+      if (!(index in prev)) return prev;
+      const next = { ...prev };
+      delete next[index];
+      return next;
+    });
+  };
+
+  const displayValue = (index: number): string => {
+    if (index in typing) return typing[index];
+    const v = readings[index]?.value;
+    return v !== null && v !== undefined ? String(v) : "";
   };
 
   const handleKeyDown = (e: React.KeyboardEvent, index: number) => {
@@ -72,8 +92,9 @@ function ReadingsGridInner({ readings, range, onReadingChange }: ReadingsGridPro
                 )}
                 inputMode="decimal"
                 placeholder="0.0"
-                value={entry?.value !== null && entry?.value !== undefined ? String(entry.value) : ""}
+                value={displayValue(i)}
                 onChange={(e) => handleChange(i, e.target.value)}
+                onBlur={() => commitTyping(i)}
                 onKeyDown={(e) => handleKeyDown(e, i)}
                 maxLength={10}
               />

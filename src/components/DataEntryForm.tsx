@@ -42,7 +42,7 @@ interface DataEntryFormProps {
   onUpdateReading: (draftId: string, index: number, value: number | null) => void;
   onUpdateMeta: (draftId: string, updates: Partial<Pick<Draft, "date" | "shift" | "engineer">>) => void;
   onDeleteDraft: (draftId: string) => void;
-  onSubmitDraft: (draft: Draft) => void;
+  onSubmitDraft: (draft: Draft) => Promise<void>;
 }
 
 export default function DataEntryForm({
@@ -56,6 +56,7 @@ export default function DataEntryForm({
   onSubmitDraft,
 }: DataEntryFormProps) {
   const [activeDraftId, setActiveDraftId] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
   const [newDate, setNewDate] = useState<Date>(new Date());
   const [newShift, setNewShift] = useState<ShiftType>("صباحي");
   const [newEngineer, setNewEngineer] = useState("");
@@ -79,10 +80,12 @@ export default function DataEntryForm({
       toast.error("اختر المرحلة");
       return;
     }
+    // Store the day the engineer picked, in local time. toISOString() used to
+    // send local midnight as the previous day for any timezone east of UTC.
     const draft = onCreateDraft(
       newProduct,
       newStage,
-      newDate.toISOString(),
+      format(newDate, "yyyy-MM-dd"),
       newShift,
       newEngineer.trim()
     );
@@ -90,17 +93,30 @@ export default function DataEntryForm({
     toast.success("تم إنشاء المسودة");
   };
 
-  const handleSubmit = () => {
-    if (!activeDraft) return;
+  const handleSubmit = async () => {
+    if (!activeDraft || saving) return;
     const stats = getDraftStats(activeDraft, products);
     if (stats.filledCount < 12) {
       toast.error(`أكمل جميع القراءات (${stats.filledCount}/12)`);
       return;
     }
-    onSubmitDraft(activeDraft);
-    onDeleteDraft(activeDraft.id);
-    setActiveDraftId(null);
-    toast.success("تم تسجيل البيانات!");
+    setSaving(true);
+    try {
+      // Keep the draft until the database confirms the write: a failed insert
+      // used to delete the entry and still show a success message.
+      await onSubmitDraft(activeDraft);
+      onDeleteDraft(activeDraft.id);
+      setActiveDraftId(null);
+      toast.success("تم تسجيل البيانات!");
+    } catch (err) {
+      toast.error(
+        err instanceof Error && err.message
+          ? err.message
+          : "تعذر حفظ البيانات — لم يتم الحفظ. حاول مرة أخرى."
+      );
+    } finally {
+      setSaving(false);
+    }
   };
 
   const activeProduct = activeDraft ? products.find((p) => p.id === activeDraft.productId) : undefined;
@@ -120,8 +136,8 @@ export default function DataEntryForm({
             <Label className="text-xs font-semibold text-muted-foreground">التاريخ</Label>
             <Popover>
               <PopoverTrigger asChild>
-                <Button variant="outline" className="w-full justify-start text-left font-normal h-11">
-                  <CalendarIcon className="ml-2 h-4 w-4" />
+                <Button variant="outline" className="w-full justify-start text-start font-normal h-11">
+                  <CalendarIcon className="ms-2 h-4 w-4" />
                   {format(newDate, "dd/MM/yyyy")}
                 </Button>
               </PopoverTrigger>
@@ -177,7 +193,7 @@ export default function DataEntryForm({
                   {newProduct
                     ? products.find((p) => p.id === newProduct)?.name
                     : "ابحث عن صنف..."}
-                  <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                  <ChevronsUpDown className="ms-2 h-4 w-4 shrink-0 opacity-50" />
                 </Button>
               </PopoverTrigger>
               <PopoverContent className="w-[--radix-popover-trigger-width] p-0" align="start">
@@ -198,7 +214,7 @@ export default function DataEntryForm({
                         >
                           <Check
                             className={cn(
-                              "ml-2 h-4 w-4",
+                              "ms-2 h-4 w-4",
                               newProduct === p.id ? "opacity-100" : "opacity-0"
                             )}
                           />
@@ -229,7 +245,7 @@ export default function DataEntryForm({
         </div>
 
         <Button onClick={handleCreate} className="w-full h-11 font-semibold">
-          <Plus className="ml-2 h-4 w-4" />
+          <Plus className="ms-2 h-4 w-4" />
           إنشاء مسودة
         </Button>
       </div>
@@ -267,6 +283,7 @@ export default function DataEntryForm({
           </div>
 
           <ReadingsGrid
+            key={activeDraft.id}
             readings={activeDraft.readings}
             range={activeRange}
             onReadingChange={(index, value) => onUpdateReading(activeDraft.id, index, value)}
@@ -276,10 +293,10 @@ export default function DataEntryForm({
 
           <Button
             onClick={handleSubmit}
-            disabled={activeDraft.status !== "completed"}
+            disabled={activeDraft.status !== "completed" || saving}
             className="w-full h-12 text-base font-semibold"
           >
-            تسجيل
+            {saving ? "جاري الحفظ..." : "تسجيل"}
           </Button>
         </div>
       )}

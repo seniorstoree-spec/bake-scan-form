@@ -31,7 +31,7 @@ export default function Dashboard({ records, products, stageLabels, onNavigateTo
       if (filters.productId && r.productId !== filters.productId) return false;
       if (filters.stage && r.stage !== filters.stage) return false;
       if (filters.shift && r.shift !== filters.shift) return false;
-      const recordDate = (r.submittedAt || r.date || "").slice(0, 10);
+      const recordDate = (r.date || r.submittedAt || "").slice(0, 10);
       if (filters.dateFrom && recordDate < filters.dateFrom) return false;
       if (filters.dateTo && recordDate > filters.dateTo) return false;
       return true;
@@ -46,7 +46,7 @@ export default function Dashboard({ records, products, stageLabels, onNavigateTo
   const { dayRecords, dayLabel } = useMemo(() => {
     const dayOf = (r: QCRecord) => {
       try {
-        const d = parseISO(r.submittedAt || r.date);
+        const d = parseISO(r.date || r.submittedAt);
         return isNaN(d.getTime()) ? "" : format(d, "yyyy-MM-dd");
       } catch {
         return "";
@@ -208,7 +208,7 @@ export default function Dashboard({ records, products, stageLabels, onNavigateTo
               <button
                 key={r.id}
                 onClick={() => onNavigateToReports({ productId: r.productId, stage: r.stage })}
-                className="w-full rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-right transition-all hover:border-destructive/50 hover:shadow-md active:scale-[0.98]"
+                className="w-full rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-end transition-all hover:border-destructive/50 hover:shadow-md active:scale-[0.98]"
               >
                 <p className="text-sm font-semibold text-foreground">
                   {product?.name} – {stageLabels[r.stage] ?? r.stage}
@@ -239,13 +239,13 @@ export default function Dashboard({ records, products, stageLabels, onNavigateTo
                   onClick={() => onNavigateToReports({ productId: r.productId, stage: r.stage })}
                   className="w-full rounded-lg border border-border bg-card p-3 flex items-center justify-between transition-all hover:border-accent/50 hover:shadow-sm active:scale-[0.98]"
                 >
-                  <div className="text-right">
+                  <div className="text-end">
                     <p className="text-sm font-semibold text-foreground">{product?.name}</p>
                     <p className="text-xs text-muted-foreground">
                       {stageLabels[r.stage] ?? r.stage} · {r.shift} · {r.engineer}
                     </p>
                   </div>
-                  <div className="text-left">
+                  <div className="text-start">
                     <p className="text-sm font-bold text-foreground">{r.average}جم</p>
                     <p className={`text-[10px] font-semibold ${r.outOfRange > 0 ? "text-destructive" : "text-success"}`}>
                       {r.outOfRange > 0 ? `${r.outOfRange} خارج` : "مطابق"}

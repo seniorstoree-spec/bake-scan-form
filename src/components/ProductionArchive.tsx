@@ -181,13 +181,13 @@ export default function ProductionArchive() {
       {!openedFolder && (
         <div className="space-y-2">
           <div className="relative">
-            <Search className="absolute right-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
+            <Search className="absolute end-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
             <input
               type="text"
               placeholder="بحث عن فولدر صنف..."
               value={folderSearch}
               onChange={(e) => setFolderSearch(e.target.value)}
-              className="w-full h-9 pr-9 pl-3 text-xs rounded-md border border-input bg-background"
+              className="w-full h-9 pe-9 ps-3 text-xs rounded-md border border-input bg-background"
             />
           </div>
 
@@ -204,7 +204,7 @@ export default function ProductionArchive() {
             <Popover>
               <PopoverTrigger asChild>
                 <Button variant="outline" size="sm" className={cn("h-9 text-xs justify-start", !dateFrom && "text-muted-foreground")}>
-                  <CalendarIcon className="h-3 w-3 ml-1" />
+                  <CalendarIcon className="h-3 w-3 ms-1" />
                   {dateFrom ? format(dateFrom, "MM/dd") : "من"}
                 </Button>
               </PopoverTrigger>
@@ -216,7 +216,7 @@ export default function ProductionArchive() {
             <Popover>
               <PopoverTrigger asChild>
                 <Button variant="outline" size="sm" className={cn("h-9 text-xs justify-start", !dateTo && "text-muted-foreground")}>
-                  <CalendarIcon className="h-3 w-3 ml-1" />
+                  <CalendarIcon className="h-3 w-3 ms-1" />
                   {dateTo ? format(dateTo, "MM/dd") : "إلى"}
                 </Button>
               </PopoverTrigger>
@@ -279,7 +279,7 @@ export default function ProductionArchive() {
                   onClick={() => !isEmpty && setOpenedFolder(name)}
                   disabled={isEmpty}
                   className={cn(
-                    "group rounded-lg border p-3 text-right transition-all",
+                    "group rounded-lg border p-3 text-end transition-all",
                     isEmpty
                       ? "border-dashed border-border/60 bg-muted/20 opacity-60 cursor-not-allowed"
                       : "border-border bg-card hover:border-accent hover:shadow-md hover:bg-accent/5"

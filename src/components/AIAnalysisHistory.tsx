@@ -61,7 +61,7 @@ export default function AIAnalysisHistory({
       {items.map((a) => (
         <div key={a.id} className="rounded-md border border-border bg-background">
           <button
-            className="flex w-full items-center justify-between gap-2 p-2 text-right"
+            className="flex w-full items-center justify-between gap-2 p-2 text-end"
             onClick={() => setOpen(open === a.id ? null : a.id)}
           >
             <div className="space-y-0.5">
@@ -81,7 +81,7 @@ export default function AIAnalysisHistory({
               <ReactMarkdownLite text={a.result} />
               {canDelete && (
                 <Button variant="ghost" size="sm" className="mt-2 h-7 text-xs text-destructive" onClick={() => remove(a.id)}>
-                  <Trash2 className="h-3 w-3 ml-1" /> حذف
+                  <Trash2 className="h-3 w-3 ms-1" /> حذف
                 </Button>
               )}
             </div>

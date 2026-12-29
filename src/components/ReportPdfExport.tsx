@@ -1,4 +1,5 @@
 import { QCRecord, Product, ReportFilters } from "@/types";
+import { format, parseISO } from "date-fns";
 import { Button } from "@/components/ui/button";
 import { FileDown } from "lucide-react";
 import { toast } from "sonner";
@@ -15,6 +16,19 @@ const esc = (s: unknown) =>
   String(s ?? "").replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c] as string));
 
 export default function ReportPdfExport({ records, products, stageLabels, filters }: Props) {
+  // The report is dated by the production day, exactly like the table on screen.
+  const displayDate = (value: string) => {
+    if (!value) return "";
+    const d = parseISO(value.slice(0, 10));
+    return isNaN(d.getTime()) ? value.slice(0, 10) : format(d, "dd/MM/yyyy");
+  };
+  // Keep when the record was actually typed, as its own column.
+  const entryTime = (value: string) => {
+    if (!value) return "";
+    const d = new Date(value);
+    return isNaN(d.getTime()) ? "" : format(d, "dd/MM/yyyy HH:mm");
+  };
+
   const exportPdf = () => {
     if (records.length === 0) {
       toast.error("لا توجد بيانات للتصدير");
@@ -31,7 +45,8 @@ export default function ReportPdfExport({ records, products, stageLabels, filter
         return `<tr>
           <td>${esc(product?.name || r.productId)}</td>
           <td>${esc(stageLabels[r.stage] || r.stage)}</td>
-          <td>${esc((r.submittedAt || r.date || "").slice(0, 10))}</td>
+          <td>${esc(displayDate(r.date))}</td>
+          <td>${esc(entryTime(r.submittedAt))}</td>
           <td>${esc(r.shift)}</td>
           <td>${esc(r.engineer)}</td>
           <td>${esc(r.average)}</td>
@@ -47,8 +62,8 @@ export default function ReportPdfExport({ records, products, stageLabels, filter
       .join("");
 
     const filterLine = [
-      filters.dateFrom && `من ${filters.dateFrom}`,
-      filters.dateTo && `إلى ${filters.dateTo}`,
+      filters.dateFrom && `من ${displayDate(filters.dateFrom)}`,
+      filters.dateTo && `إلى ${displayDate(filters.dateTo)}`,
       filters.productId && `الصنف: ${products.find((p) => p.id === filters.productId)?.name || ""}`,
       filters.stage && `المرحلة: ${stageLabels[filters.stage] || filters.stage}`,
       filters.shift && `الوردية: ${filters.shift}`,
@@ -81,7 +96,7 @@ export default function ReportPdfExport({ records, products, stageLabels, filter
 </div>
 ${devRows ? `<h2>تجميع الانحرافات حسب رقم القراءة</h2><table><thead><tr><th>القراءة</th><th>عدد الانحرافات</th></tr></thead><tbody>${devRows}</tbody></table>` : ""}
 <h2>تفاصيل السجلات</h2>
-<table><thead><tr><th>الصنف</th><th>المرحلة</th><th>التاريخ</th><th>الوردية</th><th>المهندس</th><th>المتوسط</th><th>الأدنى</th><th>الأعلى</th><th>خارج الرنج</th></tr></thead><tbody>${rows}</tbody></table>
+<table><thead><tr><th>الصنف</th><th>المرحلة</th><th>تاريخ الإنتاج</th><th>وقت التسجيل</th><th>الوردية</th><th>المهندس</th><th>المتوسط</th><th>الأدنى</th><th>الأعلى</th><th>خارج الرنج</th></tr></thead><tbody>${rows}</tbody></table>
 <script>window.onload=function(){setTimeout(function(){window.print()},300)}<\/script>
 </body></html>`;
 

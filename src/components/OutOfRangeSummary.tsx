@@ -51,7 +51,7 @@ export default function OutOfRangeSummary({ records, products }: Props) {
                 style={{ width: `${maxCount ? (r.count / maxCount) * 100 : 0}%` }}
               />
             </div>
-            <span className="w-8 shrink-0 text-left text-[11px] font-bold text-foreground">{r.count}</span>
+            <span className="w-8 shrink-0 text-start text-[11px] font-bold text-foreground">{r.count}</span>
           </div>
         ))}
       </div>

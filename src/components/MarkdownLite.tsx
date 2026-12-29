@@ -20,7 +20,7 @@ export default function MarkdownLite({ text }: { text: string }) {
         }
         if (/^([-*•]|\d+[.)])\s+/.test(t)) {
           return (
-            <p key={i} className="pr-3 text-foreground before:ml-1 before:text-accent before:content-['•']">
+            <p key={i} className="pe-3 text-foreground before:ms-1 before:text-accent before:content-['•']">
               {inline(t.replace(/^([-*•]|\d+[.)])\s+/, ""))}
             </p>
           );

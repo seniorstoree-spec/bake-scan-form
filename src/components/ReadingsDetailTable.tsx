@@ -79,7 +79,7 @@ export default function ReadingsDetailTable({ records, products, stageLabels }: 
           >
             {s.label}
             {sortKey === s.key && (
-              <ArrowUpDown className="h-3 w-3 mr-1" />
+              <ArrowUpDown className="h-3 w-3 me-1" />
             )}
           </Button>
         ))}
@@ -106,7 +106,7 @@ export default function ReadingsDetailTable({ records, products, stageLabels }: 
           <div key={record.id} className="rounded-lg border border-border bg-card overflow-hidden">
             <button
               onClick={() => setExpandedId(isExpanded ? null : record.id)}
-              className="w-full flex items-center justify-between p-3 text-right"
+              className="w-full flex items-center justify-between p-3 text-end"
             >
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-semibold text-foreground truncate">
@@ -115,9 +115,12 @@ export default function ReadingsDetailTable({ records, products, stageLabels }: 
                 <p className="text-xs text-muted-foreground">
                   {format(parseISO(record.date), "dd/MM/yyyy")} · {record.shift} · {record.engineer}
                 </p>
+                <p className="text-[10px] text-muted-foreground/80">
+                  سُجّل: {format(new Date(record.submittedAt), "dd/MM/yyyy HH:mm")}
+                </p>
               </div>
               <div className="flex items-center gap-2">
-                <div className="text-left">
+                <div className="text-start">
                   <span className="text-xs font-bold text-foreground">{record.average}جم</span>
                   {record.outOfRange > 0 ? (
                     <TooltipProvider delayDuration={100}>
@@ -225,10 +228,10 @@ export default function ReadingsDetailTable({ records, products, stageLabels }: 
                   <table className="w-full text-xs">
                     <thead>
                       <tr className="border-b border-border">
-                        <th className="py-1.5 text-right text-muted-foreground font-semibold">#</th>
-                        <th className="py-1.5 text-right text-muted-foreground font-semibold">القيمة</th>
-                        <th className="py-1.5 text-right text-muted-foreground font-semibold">الوقت</th>
-                        <th className="py-1.5 text-right text-muted-foreground font-semibold">الحالة</th>
+                        <th className="py-1.5 text-end text-muted-foreground font-semibold">#</th>
+                        <th className="py-1.5 text-end text-muted-foreground font-semibold">القيمة</th>
+                        <th className="py-1.5 text-end text-muted-foreground font-semibold">الوقت</th>
+                        <th className="py-1.5 text-end text-muted-foreground font-semibold">الحالة</th>
                       </tr>
                     </thead>
                     <tbody>

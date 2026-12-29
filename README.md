@@ -1,26 +1,50 @@
 # Quality Catch
 
-Build a data entry app for production quality tracking. Each record should include: - Date - Shift (Morning / Evening) - Engineer name - Product name (dropdown) - Stage (Dough / After Baking / After Filling) Then 12 numeric input fields: Reading 1 → Reading 12 All values are in grams. The UI should be mobile-friendly and fast for repeated entries.
+Production quality tracking app for the bakery lines: each record holds the date, shift, engineer, product, stage (Dough / After Baking / After Filling) and 12 weight readings in grams. Built to be fast for repeated entry on a phone.
 
-This project was built with [Lovable](https://lovable.dev).
+## What it needs
 
-**Live app**: https://bake-scan-form.lovable.app
+- Node.js 20+ and npm
+- A Supabase project (database + auth + edge functions)
 
-## Build with Lovable
+## Run it locally
 
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/86d6ce56-4eb8-4abf-a977-55719a395d4d).
-
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
-
-## Development
-
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
-
-```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
+```bash
+npm install
+cp .env.example .env      # then fill in the two values
 npm run dev
 ```
+
+The app reads two build-time variables:
+
+| Variable | Where to find it |
+| --- | --- |
+| `VITE_SUPABASE_URL` | Supabase → Project Settings → API → Project URL |
+| `VITE_SUPABASE_PUBLISHABLE_KEY` | Supabase → Project Settings → API → anon / publishable key |
+
+## Database
+
+`database-schema.sql` and `database-data.sql` (delivered alongside this project) create the full database and load the current data. Apply the schema first, then the data.
+
+## Edge functions
+
+Four functions live in `supabase/functions`. Deploy them with the Supabase CLI (`supabase functions deploy <name>`) and set these secrets on the project:
+
+| Secret | Used by | Purpose |
+| --- | --- | --- |
+| `OPENAI_API_KEY` | analyze-deviations | AI deviation analysis. Any OpenAI-compatible provider works; also set `OPENAI_BASE_URL` and `OPENAI_MODEL` if you are not using OpenAI directly. |
+| `RESEND_API_KEY` | notify-password-reset | Sends the reset notice email through Resend. |
+| `RESEND_FROM` | notify-password-reset | From-address. Must be on a domain verified in your Resend account. |
+| `NOTIFY_EMAIL` | notify-password-reset | Where reset notices go. Defaults to the developer address. |
+
+`SUPABASE_URL`, `SUPABASE_ANON_KEY` and `SUPABASE_SERVICE_ROLE_KEY` are provided by Supabase automatically.
+
+## Build
+
+```bash
+npm run build      # output in dist/
+```
+
+## Stack
+
+Vite, React 18, TypeScript, Tailwind, shadcn/ui, Supabase.

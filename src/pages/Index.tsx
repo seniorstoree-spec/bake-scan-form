@@ -36,7 +36,7 @@ const Index = () => {
   const [tab, setTab] = useState<Tab>("entry");
   const [reportFilters, setReportFilters] = useState<ReportFilters>(defaultFilters);
   const { drafts, createDraft, updateReading, updateDraftMeta, deleteDraft } = useDrafts();
-  const { records, submitDraft } = useRecords(tab === "reports" || tab === "dashboard");
+  const { records, submitDraft, loading: recordsLoading } = useRecords(tab === "reports" || tab === "dashboard");
   const { products, addProduct, updateProduct, deleteProduct } = useProducts();
   const { stages, addStage, updateStage, deleteStage, getStageLabel } = useStages();
   const [alertedDrafts, setAlertedDrafts] = useState<Set<string>>(new Set());
@@ -116,11 +116,11 @@ const Index = () => {
             </span>
           )}
           {isDeveloper ? (
-            <button onClick={handleLogout} title="خروج من لوحة الأدمن" className="mr-auto text-primary-foreground/70 hover:text-primary-foreground">
+            <button onClick={handleLogout} title="خروج من لوحة الأدمن" className="me-auto text-primary-foreground/70 hover:text-primary-foreground">
               <LogOut className="h-4 w-4" />
             </button>
           ) : (
-            <button onClick={() => navigate("/login")} className="mr-auto flex items-center gap-1 text-[10px] font-semibold text-primary-foreground/70 hover:text-primary-foreground">
+            <button onClick={() => navigate("/login")} className="me-auto flex items-center gap-1 text-[10px] font-semibold text-primary-foreground/70 hover:text-primary-foreground">
               <ShieldCheck className="h-4 w-4" />
               الأدمن
             </button>
@@ -129,13 +129,15 @@ const Index = () => {
       </header>
 
       <div className="sticky top-[53px] z-10 border-b border-border bg-card">
-        <div className="mx-auto flex max-w-lg">
+        {/* Admin sees seven tabs; on a phone they no longer fit, so let the row
+            scroll instead of pushing the last tab off-screen. */}
+        <div className="mx-auto flex max-w-lg overflow-x-auto">
           {tabs.map((t) => (
             <button
               key={t.key}
               onClick={() => setTab(t.key)}
               className={cn(
-                "flex flex-1 items-center justify-center gap-1 py-3 text-[11px] font-semibold transition-colors",
+                "flex min-w-[72px] flex-1 shrink-0 items-center justify-center gap-1 whitespace-nowrap py-3 text-[11px] font-semibold transition-colors",
                 tab === t.key
                   ? "border-b-2 border-accent text-accent"
                   : "text-muted-foreground hover:text-foreground"
@@ -159,7 +161,9 @@ const Index = () => {
             onUpdateReading={updateReading}
             onUpdateMeta={updateDraftMeta}
             onDeleteDraft={deleteDraft}
-            onSubmitDraft={(draft) => submitDraft(draft, products)}
+            onSubmitDraft={async (draft) => {
+              await submitDraft(draft, products);
+            }}
           />
         ) : activeTab === "products" && isAdmin ? (
           <ProductManagement
@@ -184,6 +188,7 @@ const Index = () => {
             stageLabels={stageLabels}
             filters={reportFilters}
             onFilterChange={setReportFilters}
+            loading={recordsLoading}
           />
         ) : activeTab === "archive" ? (
           <ProductionArchive />

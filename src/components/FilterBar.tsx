@@ -57,7 +57,7 @@ export default function FilterBar({ filters, products, stageLabels, onFilterChan
               className="w-full h-10 justify-between font-normal"
             >
               {selectedProduct ? selectedProduct.name : "ابحث عن صنف..."}
-              <ChevronsUpDown className="mr-2 h-4 w-4 shrink-0 opacity-50" />
+              <ChevronsUpDown className="me-2 h-4 w-4 shrink-0 opacity-50" />
             </Button>
           </PopoverTrigger>
           <PopoverContent className="w-[--radix-popover-trigger-width] p-0" align="start">
@@ -70,7 +70,7 @@ export default function FilterBar({ filters, products, stageLabels, onFilterChan
                     value="all"
                     onSelect={() => { update("productId", ""); setProductOpen(false); }}
                   >
-                    <Check className={cn("ml-2 h-4 w-4", !filters.productId ? "opacity-100" : "opacity-0")} />
+                    <Check className={cn("ms-2 h-4 w-4", !filters.productId ? "opacity-100" : "opacity-0")} />
                     الكل
                   </CommandItem>
                   {products.map((p) => (
@@ -79,7 +79,7 @@ export default function FilterBar({ filters, products, stageLabels, onFilterChan
                       value={p.name}
                       onSelect={() => { update("productId", p.id); setProductOpen(false); }}
                     >
-                      <Check className={cn("ml-2 h-4 w-4", filters.productId === p.id ? "opacity-100" : "opacity-0")} />
+                      <Check className={cn("ms-2 h-4 w-4", filters.productId === p.id ? "opacity-100" : "opacity-0")} />
                       {p.name}
                     </CommandItem>
                   ))}
@@ -96,9 +96,9 @@ export default function FilterBar({ filters, products, stageLabels, onFilterChan
           <PopoverTrigger asChild>
             <Button
               variant="outline"
-              className={cn("w-full h-10 justify-start text-right font-normal", !dateFrom && "text-muted-foreground")}
+              className={cn("w-full h-10 justify-start text-end font-normal", !dateFrom && "text-muted-foreground")}
             >
-              <CalendarIcon className="ml-2 h-4 w-4" />
+              <CalendarIcon className="ms-2 h-4 w-4" />
               {dateFrom ? format(dateFrom, "dd/MM/yyyy") : "اختر تاريخ"}
             </Button>
           </PopoverTrigger>
@@ -124,9 +124,9 @@ export default function FilterBar({ filters, products, stageLabels, onFilterChan
           <PopoverTrigger asChild>
             <Button
               variant="outline"
-              className={cn("w-full h-10 justify-start text-right font-normal", !dateTo && "text-muted-foreground")}
+              className={cn("w-full h-10 justify-start text-end font-normal", !dateTo && "text-muted-foreground")}
             >
-              <CalendarIcon className="ml-2 h-4 w-4" />
+              <CalendarIcon className="ms-2 h-4 w-4" />
               {dateTo ? format(dateTo, "dd/MM/yyyy") : "اختر تاريخ"}
             </Button>
           </PopoverTrigger>
