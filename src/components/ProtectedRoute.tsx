@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { ensureSupabaseSession } from "@/lib/sharedSession";
+import StartupShell from "@/components/StartupShell";
 
 // Only waits for a session (required by RLS). Role/profile are not needed for the first screen.
 export default function ProtectedRoute({ children }: { children: React.ReactNode }) {
@@ -33,25 +34,9 @@ export default function ProtectedRoute({ children }: { children: React.ReactNode
   }, [connect]);
 
   if (!ready) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-background">
-        <div className="text-center space-y-3">
-          {failed ? (
-            <>
-              <p className="text-sm text-muted-foreground">تعذر الاتصال، تأكد من الإنترنت</p>
-              <button onClick={() => void connect()} className="text-sm font-semibold text-accent">
-                إعادة المحاولة
-              </button>
-            </>
-          ) : (
-            <>
-              <div className="h-8 w-8 mx-auto border-2 border-accent border-t-transparent rounded-full animate-spin" />
-              <p className="text-sm text-muted-foreground">جاري التحميل...</p>
-            </>
-          )}
-        </div>
-      </div>
-    );
+    // The header and tabs are on screen while the session is being restored, so the
+    // phone is never blank while Supabase answers.
+    return <StartupShell failed={failed} onRetry={() => void connect()} />;
   }
 
   return <>{children}</>;
