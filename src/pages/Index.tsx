@@ -129,15 +129,16 @@ const Index = () => {
       </header>
 
       <div className="sticky top-[53px] z-10 border-b border-border bg-card">
-        {/* Admin sees seven tabs; on a phone they no longer fit, so let the row
-            scroll instead of pushing the last tab off-screen. */}
-        <div className="mx-auto flex max-w-lg overflow-x-auto">
+        {/* Admin sees seven tabs. Tabs that could not shrink used to overflow the
+            row and cut their own labels, so the row wraps into as many lines as it
+            needs and every tab keeps its full label at any width. */}
+        <div className="mx-auto flex max-w-lg flex-wrap">
           {tabs.map((t) => (
             <button
               key={t.key}
               onClick={() => setTab(t.key)}
               className={cn(
-                "flex min-w-[72px] flex-1 shrink-0 items-center justify-center gap-1 whitespace-nowrap py-3 text-[11px] font-semibold transition-colors",
+                "flex grow basis-1/4 min-w-[86px] items-center justify-center gap-1 whitespace-nowrap py-3 text-[11px] font-semibold transition-colors [&>svg]:shrink-0",
                 tab === t.key
                   ? "border-b-2 border-accent text-accent"
                   : "text-muted-foreground hover:text-foreground"
