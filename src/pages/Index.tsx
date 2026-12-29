@@ -7,7 +7,7 @@ import { useProducts } from "@/hooks/useProducts";
 import { useStages } from "@/hooks/useStages";
 import { useTeamMember } from "@/hooks/useTeamMember";
 import DataEntryForm from "@/components/DataEntryForm";
-import ChangePasswordDialog from "@/components/ChangePasswordDialog";
+const ChangePasswordDialog = lazy(() => import("@/components/ChangePasswordDialog"));
 import { cn } from "@/lib/utils";
 import { ReportFilters } from "@/types";
 import { toast } from "sonner";
@@ -199,7 +199,9 @@ const Index = () => {
         )}
         </Suspense>
       </main>
-      <ChangePasswordDialog open={mustChangePassword} onSubmit={changeOwnPassword} />
+      <Suspense fallback={null}>
+        <ChangePasswordDialog open={mustChangePassword} onSubmit={changeOwnPassword} />
+      </Suspense>
     </div>
   );
 };
